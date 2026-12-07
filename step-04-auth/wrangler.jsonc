@@ -1,0 +1,70 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-04",
+	"main": "src/index.ts",
+	// The day this step was created, in UTC: Wrangler checks the date in UTC,
+	// so a date that is already "today" where you live can still be in the future.
+	// No nodejs_compat flag: Node.js compatibility is on by default for
+	// compatibility dates from 2026-08-04.
+	"compatibility_date": "2026-12-03",
+	// Stops fetch() from this Worker reaching private or internal addresses.
+	// Sign-in makes the Worker fetch client metadata documents from URLs that
+	// requests name, so this is a second guard behind the host allowlist in
+	// src/auth/client-metadata-fetch.ts.
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	// Bundle Zod from its CommonJS build. Better Auth loads some of its own
+	// modules with dynamic import(), which makes esbuild wrap Zod's ES modules
+	// in lazy initializers; the MCP SDK then calls z.lazy() at load time,
+	// before Zod is set up, and the Worker fails to start with "ZodLazy is not
+	// a constructor". The CommonJS build is set up the first time anything
+	// asks for it, so it's always ready. Both names point into one Zod install
+	// (CommonJS and ES builds of the same package), so there's still one copy.
+	// Wrangler matches these names exactly, so each needs its own entry.
+	"alias": {
+		"zod": "./node_modules/zod/index.cjs",
+		"zod/v4": "./node_modules/zod/v4/index.cjs"
+	},
+	// Non-secret settings. PUBLIC_URL is where this Worker is reached; Better
+	// Auth builds its issuer and the /mcp resource URL from it. `wrangler dev`
+	// overrides it with http://localhost:8787 from .dev.vars.
+	"vars": {
+		"PUBLIC_URL": "https://learn-mcp-step-04.anastoufiq.workers.dev"
+	},
+	// The Workers KV namespace that stores the notes. Unlike the Worker's
+	// memory, every copy of the Worker reads and writes the same namespace.
+	// Step 4 has its own namespace, so the notes of steps 2 and 3, which are
+	// still live while they are graded, stay separate. The id is the one
+	// printed when the namespace was created with:
+	//   npx wrangler kv namespace create learn-mcp-step-04-notes
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "9e3fb900e6524ab2bac46c53355f123c"
+		}
+	],
+	// Cloudflare D1: Better Auth's database, used only for auth data (users,
+	// sessions, companies and their members, and the OAuth clients and tokens).
+	// The database_id is the one printed by:
+	//   npx wrangler d1 create learn-mcp-step-04-auth
+	// `wrangler dev` uses a local copy of this database, so testing never
+	// touches the real one; `--remote` on a d1 command targets the real one.
+	// migrations_dir is where `wrangler d1 migrations apply` reads the SQL files.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-04-auth",
+			"database_id": "fd697b93-c5cb-4381-89e6-5169c8baaf5a",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Serve on https://learn-mcp-step-04.<you>.workers.dev (PUBLIC_URL), and
+	// nowhere else. Preview URLs would give each uploaded version its own public
+	// address, where sign-in can't work anyway (the OAuth issuer and the /mcp
+	// resource are fixed to PUBLIC_URL), so they're off.
+	"workers_dev": true,
+	"preview_urls": false,
+	// Keep Workers Logs on so you can read errors from the deployed server.
+	"observability": {
+		"enabled": true
+	}
+}
