@@ -1,0 +1,139 @@
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { describeTarget, migrate } from "./migrations.ts";
+
+// npm test: runs the tests against a Postgres database that this run owns,
+// never a mock (a mock can't catch a wrong SQL statement) and never your dev
+// or step-05 branch.
+//
+// 1. Pick the database:
+//    - TEST_DATABASE_URL set (for example a local Postgres): use it.
+//    - Otherwise create a throwaway Neon branch through the Neon API, named
+//      test-run-<time>, from the project's default branch, which you keep
+//      empty. So every run also proves the migrations apply to a fresh
+//      database. The branch expires after an hour, so Neon deletes it even if
+//      this script never gets to.
+// 2. Migrate it twice: the second run must find nothing to apply.
+// 3. Run Vitest with the database's URL, which vitest.config.ts hands to the
+//    Worker as its DATABASE_URL.
+// 4. Delete the Neon branch, whether the tests passed or not.
+//
+// Settings come from .env (git-ignored; see .env.example).
+
+const NEON_API = "https://console.neon.tech/api/v2";
+const BRANCH_LIFETIME_MS = 60 * 60 * 1000;
+
+type TestDatabase = {
+  /** For the migrations: a direct connection, which keeps one session. */
+  directUrl: string;
+  /** For the Worker: the pooled connection it uses in production too. */
+  pooledUrl: string;
+  /** Deletes the database afterwards, when this run created it. */
+  cleanUp: () => Promise<void>;
+};
+
+async function neon<T>(apiKey: string, path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${NEON_API}${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json", "Content-Type": "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(`Neon API ${init.method ?? "GET"} ${path} answered ${response.status}: ${await response.text()}`);
+  }
+  return (await response.json()) as T;
+}
+
+type CreatedBranch = {
+  branch: { id: string; name: string };
+  operations: Array<{ id: string }>;
+  connection_uris?: Array<{
+    connection_parameters: { database: string; role: string; password: string; host: string; pooler_host: string };
+  }>;
+};
+
+async function createNeonBranch(apiKey: string, projectId: string): Promise<TestDatabase> {
+  const name = `test-run-${new Date().toISOString().replace(/[:.]/g, "-")}`;
+  // RFC 3339 without milliseconds, as the Neon API expects.
+  const expiresAt = new Date(Date.now() + BRANCH_LIFETIME_MS).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const created = await neon<CreatedBranch>(apiKey, `/projects/${projectId}/branches`, {
+    method: "POST",
+    // No parent_id: the branch starts from the project's default branch.
+    body: JSON.stringify({ branch: { name, expires_at: expiresAt }, endpoints: [{ type: "read_write" }] }),
+  });
+  const branchId = created.branch.id;
+  const cleanUp = async () => {
+    await neon(apiKey, `/projects/${projectId}/branches/${branchId}`, { method: "DELETE" });
+    console.log(`Deleted Neon branch ${name}.`);
+  };
+
+  try {
+    // Creating a branch and starting its compute run in the background; wait
+    // for those operations before connecting.
+    for (const { id } of created.operations) {
+      for (let attempt = 0; ; attempt++) {
+        const { operation } = await neon<{ operation: { status: string } }>(
+          apiKey,
+          `/projects/${projectId}/operations/${id}`,
+        );
+        if (operation.status === "finished") break;
+        if (["failed", "error", "cancelled"].includes(operation.status) || attempt === 60) {
+          throw new Error(`Neon couldn't set up branch ${name} (operation ${id}: ${operation.status}).`);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
+    const params = created.connection_uris?.[0]?.connection_parameters;
+    if (!params) throw new Error(`Neon didn't return connection details for branch ${name}.`);
+    const url = (host: string) =>
+      `postgresql://${encodeURIComponent(params.role)}:${encodeURIComponent(params.password)}@${host}/${params.database}?sslmode=verify-full`;
+    console.log(`Created Neon branch ${name} (expires ${expiresAt}).`);
+    return { directUrl: url(params.host), pooledUrl: url(params.pooler_host), cleanUp };
+  } catch (error) {
+    await cleanUp().catch(() => {});
+    throw error;
+  }
+}
+
+async function testDatabase(): Promise<TestDatabase> {
+  const { TEST_DATABASE_URL, NEON_API_KEY, NEON_PROJECT_ID } = process.env;
+  if (TEST_DATABASE_URL) {
+    return { directUrl: TEST_DATABASE_URL, pooledUrl: TEST_DATABASE_URL, cleanUp: async () => {} };
+  }
+  if (NEON_API_KEY && NEON_PROJECT_ID) return createNeonBranch(NEON_API_KEY, NEON_PROJECT_ID);
+  throw new Error(
+    "The tests need a database of their own. In .env, set NEON_API_KEY and NEON_PROJECT_ID (a throwaway " +
+      "Neon branch per run), or TEST_DATABASE_URL (for example a local Postgres). See .env.example.",
+  );
+}
+
+function runVitest(databaseUrl: string): Promise<number> {
+  const vitest = fileURLToPath(new URL("../node_modules/vitest/vitest.mjs", import.meta.url));
+  const child = spawn(process.execPath, [vitest, "run", ...process.argv.slice(2)], {
+    stdio: "inherit",
+    env: { ...process.env, TEST_DATABASE_URL: databaseUrl },
+  });
+  return new Promise((resolve) => child.on("exit", (code) => resolve(code ?? 1)));
+}
+
+// Ctrl+C reaches Vitest too. Don't exit here as well: wait for Vitest to stop,
+// so the finally block below still deletes the branch.
+process.on("SIGINT", () => {});
+
+let exitCode = 1;
+let database: TestDatabase | undefined;
+try {
+  database = await testDatabase();
+  console.log(`Test database: ${describeTarget(database.directUrl)}`);
+  const first = await migrate(database.directUrl);
+  console.log(`Applied ${first.applied.length} migration(s).`);
+  const second = await migrate(database.directUrl);
+  if (second.applied.length > 0) throw new Error("A second migration run applied files again; it must apply none.");
+  exitCode = await runVitest(database.pooledUrl);
+} catch (error) {
+  console.error((error as Error).message);
+} finally {
+  await database?.cleanUp().catch((error: unknown) => {
+    console.error(`Couldn't delete the test branch (Neon deletes it when it expires): ${(error as Error).message}`);
+  });
+}
+process.exit(exitCode);

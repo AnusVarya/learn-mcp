@@ -1,0 +1,13 @@
+# Copy this file to .dev.vars for `wrangler dev` and the tests. Never commit .dev.vars.
+# The URL `wrangler dev` serves on. Overrides PUBLIC_URL in wrangler.jsonc locally.
+PUBLIC_URL=http://localhost:8787
+# At least 32 random characters, for example from: npx auth secret
+# In production it is a Wrangler secret: npx wrangler secret put BETTER_AUTH_SECRET
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# Neon's *pooled* connection string for your dev branch (Neon console: Connect,
+# with "Connection pooling" on; the host contains "-pooler"). End it with
+# ?sslmode=verify-full, which checks Neon's certificate (pg treats "require"
+# the same today, but warns); drop &channel_binding=require if it is there.
+# In production it is a Wrangler secret:
+#   npx wrangler secret put DATABASE_URL
+DATABASE_URL=postgresql://USER:PASSWORD@ep-example-pooler.REGION.aws.neon.tech/neondb?sslmode=verify-full

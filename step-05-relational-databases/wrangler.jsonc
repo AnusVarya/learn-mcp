@@ -1,0 +1,68 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-05",
+	"main": "src/index.ts",
+	// The day this step was created, in UTC: Wrangler checks the date in UTC,
+	// so a date that is already "today" where you live can still be in the future.
+	// No nodejs_compat flag: Node.js compatibility is on by default for
+	// compatibility dates from 2026-08-04.
+	// Step 5 was created on 2026-12-07 (UTC), but the pinned Workers runtime
+	// (workerd, installed with wrangler and the Vitest plugin) supports dates
+	// only up to 2026-12-06, and the tests and `wrangler dev` refuse a newer one.
+	"compatibility_date": "2026-12-06",
+	// Stops fetch() from this Worker reaching private or internal addresses.
+	// Sign-in makes the Worker fetch client metadata documents from URLs that
+	// requests name, so this is a second guard behind the host allowlist in
+	// src/auth/client-metadata-fetch.ts.
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	// Bundle Zod from its CommonJS build. Better Auth loads some of its own
+	// modules with dynamic import(), which makes esbuild wrap Zod's ES modules
+	// in lazy initializers; the MCP SDK then calls z.lazy() at load time,
+	// before Zod is set up, and the Worker fails to start with "ZodLazy is not
+	// a constructor". The CommonJS build is set up the first time anything
+	// asks for it, so it's always ready. Both names point into one Zod install
+	// (CommonJS and ES builds of the same package), so there's still one copy.
+	// Wrangler matches these names exactly, so each needs its own entry.
+	"alias": {
+		"zod": "./node_modules/zod/index.cjs",
+		"zod/v4": "./node_modules/zod/v4/index.cjs"
+	},
+	// Non-secret settings. PUBLIC_URL is where this Worker is reached; Better
+	// Auth builds its issuer and the /mcp resource URL from it. `wrangler dev`
+	// overrides it with http://localhost:8787 from .dev.vars.
+	"vars": {
+		"PUBLIC_URL": "https://learn-mcp-step-05.anastoufiq.workers.dev"
+	},
+	// Neon Postgres, the business database, is reached through DATABASE_URL,
+	// Neon's pooled connection string. It's a secret, so it isn't here:
+	//   npx wrangler secret put DATABASE_URL     (for the deployed Worker)
+	//   DATABASE_URL=... in .dev.vars            (for `wrangler dev`)
+	// The tests use their own database instead (see scripts/test.ts).
+	//
+	// Cloudflare D1: Better Auth's database, used only for auth data (users,
+	// sessions, companies and their members, and the OAuth clients and tokens).
+	// Business data lives in Neon, never here.
+	// The database_id is the one printed by:
+	//   npx wrangler d1 create learn-mcp-step-05-auth
+	// `wrangler dev` uses a local copy of this database, so testing never
+	// touches the real one; `--remote` on a d1 command targets the real one.
+	// migrations_dir is where `wrangler d1 migrations apply` reads the SQL files.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-05-auth",
+			"database_id": "02b0519f-0ee9-4c0d-89c3-48493029bf1a",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Serve on https://learn-mcp-step-05.<you>.workers.dev (PUBLIC_URL), and
+	// nowhere else. Preview URLs would give each uploaded version its own public
+	// address, where sign-in can't work anyway (the OAuth issuer and the /mcp
+	// resource are fixed to PUBLIC_URL), so they're off.
+	"workers_dev": true,
+	"preview_urls": false,
+	// Keep Workers Logs on so you can read errors from the deployed server.
+	"observability": {
+		"enabled": true
+	}
+}
