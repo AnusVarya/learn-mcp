@@ -1,0 +1,86 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-06",
+	"main": "src/index.ts",
+	// The day this step was created, in UTC: Wrangler checks the date in UTC,
+	// so a date that is already "today" where you live can still be in the future.
+	// No nodejs_compat flag: Node.js compatibility is on by default for
+	// compatibility dates from 2026-08-04.
+	// Step 6 was created on 2026-12-08 (UTC), but the pinned Workers runtime
+	// (workerd, installed with wrangler and the Vitest plugin) supports dates
+	// only up to 2026-12-06, and the tests and `wrangler dev` refuse a newer one.
+	"compatibility_date": "2026-12-06",
+	// Stops fetch() from this Worker reaching private or internal addresses.
+	// Sign-in makes the Worker fetch client metadata documents from URLs that
+	// requests name, so this is a second guard behind the host allowlist in
+	// src/auth/client-metadata-fetch.ts.
+	"compatibility_flags": [
+		"global_fetch_strictly_public"
+	],
+	// Bundle Zod from its CommonJS build. Better Auth loads some of its own
+	// modules with dynamic import(), which makes esbuild wrap Zod's ES modules
+	// in lazy initializers; the MCP SDK then calls z.lazy() at load time,
+	// before Zod is set up, and the Worker fails to start with "ZodLazy is not
+	// a constructor". The CommonJS build is set up the first time anything
+	// asks for it, so it's always ready. Both names point into one Zod install
+	// (CommonJS and ES builds of the same package), so there's still one copy.
+	// Wrangler matches these names exactly, so each needs its own entry.
+	"alias": {
+		"zod": "./node_modules/zod/index.cjs",
+		"zod/v4": "./node_modules/zod/v4/index.cjs"
+	},
+	// Non-secret settings. PUBLIC_URL is where this Worker is reached; Better
+	// Auth builds its issuer and the /mcp resource URL from it. `wrangler dev`
+	// overrides it with http://localhost:8787 from .dev.vars.
+	"vars": {
+		"PUBLIC_URL": "https://learn-mcp-step-06.anastoufiq.workers.dev"
+	},
+	// Neon Postgres, the business database, is reached only through Cloudflare
+	// Hyperdrive, which pools the connections (src/db/client.ts explains why).
+	// The Worker holds no connection string: Hyperdrive keeps it, with the
+	// password, in its config. Create the config once, from the step-06
+	// branch's *direct* connection string (no "-pooler" in the host) for the
+	// stockroom_app role, with query caching off:
+	//   npx wrangler hyperdrive create learn-mcp-step-06-neon --caching-disabled \
+	//     --connection-string="postgres://stockroom_app:PASSWORD@HOST/neondb?sslmode=require"
+	// and put the id it prints below. Caching is off because Hyperdrive caches
+	// by query text and parameters and can't see which company a transaction
+	// is set to, so a cached answer could reach another company (lesson 19.9).
+	//
+	// `npm run dev` doesn't use Hyperdrive's servers: it connects straight to
+	// your step-06-dev branch, as stockroom_app, with the connection string in
+	// CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE in .env. That
+	// string holds a password, so it never goes in this file.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "f9069e8cdd9d4f95a32c36563cfd7783"
+		}
+	],
+	// Cloudflare D1: Better Auth's database, used only for auth data (users,
+	// sessions, companies and their members, and the OAuth clients and tokens).
+	// Business data lives in Neon, never here.
+	// The database_id is the one printed by:
+	//   npx wrangler d1 create learn-mcp-step-06-auth
+	// `wrangler dev` uses a local copy of this database, so testing never
+	// touches the real one; `--remote` on a d1 command targets the real one.
+	// migrations_dir is where `wrangler d1 migrations apply` reads the SQL files.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-06-auth",
+			"database_id": "f311c722-5ba3-496d-b07b-c87508c97dc8",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Serve on https://learn-mcp-step-06.<you>.workers.dev (PUBLIC_URL), and
+	// nowhere else. Preview URLs would give each uploaded version its own public
+	// address, where sign-in can't work anyway (the OAuth issuer and the /mcp
+	// resource are fixed to PUBLIC_URL), so they're off.
+	"workers_dev": true,
+	"preview_urls": false,
+	// Keep Workers Logs on so you can read errors from the deployed server.
+	"observability": {
+		"enabled": true
+	}
+}
