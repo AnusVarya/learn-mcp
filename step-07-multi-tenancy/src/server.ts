@@ -1,0 +1,62 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import { env } from "cloudflare:workers";
+import type { TenantContext } from "./tenant/context";
+import { registerAnswerBusinessQuestion } from "./tools/answer-business-question";
+import { registerCompareDesigns } from "./tools/compare-designs";
+import { registerCreateOrder } from "./tools/create-order";
+import { registerDescribeSchema } from "./tools/describe-schema";
+import { registerGetSalesSummary } from "./tools/get-sales-summary";
+import { registerGetCompanySettings } from "./tools/get-company-settings";
+import { registerInviteMember } from "./tools/invite-member";
+import { registerListCompanyMembers } from "./tools/list-company-members";
+import { registerListOrders } from "./tools/list-orders";
+import { registerListMyCompanies } from "./tools/list-my-companies";
+import { registerRemoveMember } from "./tools/remove-member";
+import { registerUpdateCompanySettings } from "./tools/update-company-settings";
+
+export type ServerOptions = {
+  /**
+   * Who is calling and for which company: user, company, current role and
+   * tier, from the verified token and the membership table (src/tenant/).
+   * Every tool, resource and prompt registered below gets it; none takes a
+   * company or user as an argument.
+   */
+  tenant: TenantContext;
+};
+
+// The factory createMcpHandler calls on every request. Everything a request
+// needs is created inside this function, so nothing about one request can
+// leak into another through module scope.
+//
+// Step 5 moves the business data to Neon Postgres (src/db/client.ts). D1
+// stays for auth data only, which is all list_company_members reads.
+//
+// The sales tools only read, through fixed SQL we wrote (src/sales/), and
+// each is scoped to options.tenant.orgId: the company comes from the
+// verified token, never from the model. None of them accepts SQL. Step 6
+// adds list_orders (paged) and get_sales_summary (totals that fit a reply),
+// and create_order, the first tool that writes, in one transaction.
+export function createServer(options: ServerOptions): McpServer {
+  const server = new McpServer({ name: "learn-mcp-step-07", version: "0.1.0" });
+
+  registerDescribeSchema(server, options.tenant);
+  registerAnswerBusinessQuestion(server, options.tenant);
+  registerCompareDesigns(server, options.tenant);
+  registerListOrders(server, options.tenant);
+  registerGetSalesSummary(server, options.tenant);
+  registerCreateOrder(server, options.tenant);
+  registerListCompanyMembers(server, env.AUTH_DB, options.tenant);
+
+  // Step 7: the company itself. Which companies the user is in (no switching),
+  // its settings (admins change them), and its members (admins invite and remove).
+  registerListMyCompanies(server, env.AUTH_DB, options.tenant);
+  registerGetCompanySettings(server, options.tenant);
+  registerUpdateCompanySettings(server, options.tenant);
+  registerInviteMember(server, options.tenant);
+  registerRemoveMember(server, options.tenant);
+
+  // Resources and prompts: none yet. Any added later are registered here,
+  // from options.tenant, like the tools above.
+
+  return server;
+}
