@@ -1,0 +1,8 @@
+{
+  "company": "Margalla Mart (dedicated tier)",
+  "documents": [
+    { "file": "discounts.md", "documentId": "discounts", "counts": true },
+    { "file": "returns.md", "documentId": "returns", "counts": true },
+    { "file": "credit-terms.md", "documentId": "credit-terms", "counts": true }
+  ]
+}

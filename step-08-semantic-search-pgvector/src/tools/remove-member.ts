@@ -1,0 +1,62 @@
+import type { McpServer } from "@modelcontextprotocol/server";
+import * as z from "zod";
+import { removeMember } from "../company/members";
+import { logSafely } from "../db/safe-error";
+import { hasRole, type TenantContext } from "../tenant/context";
+import { adminOnly, toolError } from "./errors";
+
+const RemoveMemberInput = z.object({
+  email: z.email().max(254).describe("The email address of the member to remove from this company."),
+});
+
+const RemoveMemberOutput = z.object({
+  removed: z.literal(true),
+  email: z.string(),
+  formerRole: z.string(),
+});
+
+export function registerRemoveMember(server: McpServer, tenant: TenantContext): void {
+  server.registerTool(
+    "remove_member",
+    {
+      title: "Remove a member",
+      description:
+        "Removes a person from this company by their email address. They lose access at once: their " +
+        "next call to this server is refused, and their apps must be reconnected to reach the company " +
+        "again. Only company admins may use it; members get a permission error. An admin can't remove " +
+        "themselves or the company's last admin. Confirm with the user before calling it.",
+      inputSchema: RemoveMemberInput,
+      outputSchema: RemoveMemberOutput,
+      annotations: {
+        title: "Remove a member",
+        readOnlyHint: false,
+        destructiveHint: true, // takes away someone's access
+        idempotentHint: true, // removing someone already gone changes nothing
+        openWorldHint: false,
+      },
+    },
+    async ({ email }) => {
+      if (!hasRole(tenant, "admin")) return adminOnly("remove people");
+      let result: Awaited<ReturnType<typeof removeMember>>;
+      try {
+        result = await removeMember(tenant, email);
+      } catch (error) {
+        logSafely("remove_member failed", error);
+        return toolError("The member couldn't be removed right now. Check with list_company_members before trying again.");
+      }
+      switch (result.kind) {
+        case "not_member":
+          return toolError(`${email} isn't a member of this company, so there's no one to remove. Check the address with list_company_members.`);
+        case "self":
+          return toolError("An admin can't remove themselves. Ask another admin of this company to do it.");
+        case "last_admin":
+          return toolError(`${email} is this company's only admin, so removing them would leave no one to manage it. Make someone else an admin first.`);
+        case "removed":
+          return {
+            content: [{ type: "text", text: `Removed ${email} (${result.role}) from this company. Their next call to this server is refused.` }],
+            structuredContent: { removed: true as const, email, formerRole: result.role },
+          };
+      }
+    },
+  );
+}
