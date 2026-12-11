@@ -1,0 +1,24 @@
+{
+  "_about": "The retrieval question set (book lesson 19.16). Each question is asked as its company; expect is the rule that must come back in the top three (document and line in that company's policies/ file) or \"abstain\". Five answerable and one off-topic question per company. codeQuestions are for comparing search by words and by meaning, and aren't part of the pass mark. Change a policy file's line numbers and these must change too.",
+  "companies": ["indus-wholesale", "margalla-mart"],
+  "questions": [
+    { "company": "indus-wholesale", "question": "Can I give 12% off to a new shop's first order?", "expect": { "document": "discounts", "line": 8 } },
+    { "company": "indus-wholesale", "question": "A rep wants to knock 13% off a big order. Who has to sign off on that?", "expect": { "document": "discounts", "line": 6 } },
+    { "company": "indus-wholesale", "question": "Can a shop send back sealed boxes it doesn't need?", "expect": { "document": "returns", "line": 5 } },
+    { "company": "indus-wholesale", "question": "A delivery arrived with two cartons missing. How long does the shop have to tell us?", "expect": { "document": "returns", "line": 7 } },
+    { "company": "indus-wholesale", "question": "How much can a regular customer owe us before finance has to agree?", "expect": { "document": "credit-terms", "line": 7 } },
+    { "company": "indus-wholesale", "question": "Can staff work from home on Fridays?", "expect": "abstain" },
+
+    { "company": "margalla-mart", "question": "Can I give 12% off to a new shop's first order?", "expect": { "document": "discounts", "line": 8 } },
+    { "company": "margalla-mart", "question": "What's the most a rep can take off the price without asking anyone?", "expect": { "document": "discounts", "line": 5 } },
+    { "company": "margalla-mart", "question": "A shop opened a bag of rice and now wants to send it back. Is that allowed?", "expect": { "document": "returns", "line": 6 } },
+    { "company": "margalla-mart", "question": "How long until a refund reaches the shop's bank account?", "expect": { "document": "returns", "line": 8 } },
+    { "company": "margalla-mart", "question": "What happens when an invoice is still unpaid after five weeks?", "expect": { "document": "credit-terms", "line": 8 } },
+    { "company": "margalla-mart", "question": "What is the capital of France?", "expect": "abstain" }
+  ],
+  "codeQuestions": [
+    { "company": "indus-wholesale", "question": "Is SAF-1G ever discounted?", "expect": { "document": "discounts", "line": 10 } },
+    { "company": "indus-wholesale", "question": "Will you take back a RIC-SEL-10 with a broken seal?", "expect": { "document": "returns", "line": 10 } },
+    { "company": "margalla-mart", "question": "How much off can I give on OIL-CAN-3L?", "expect": { "document": "discounts", "line": 10 } }
+  ]
+}

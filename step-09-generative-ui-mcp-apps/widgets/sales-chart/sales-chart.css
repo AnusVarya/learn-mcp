@@ -1,0 +1,63 @@
+/* The chart follows the host's theme through its CSS variables (see shared/styles.css). */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.total {
+  font-size: var(--font-heading-md-size, 20px);
+  font-weight: var(--font-weight-semibold, 600);
+  font-variant-numeric: tabular-nums;
+}
+
+.switch {
+  display: flex;
+  gap: 4px;
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--color-background-inverse, CanvasText);
+  color: var(--color-text-inverse, Canvas);
+  border-color: transparent;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 12px;
+}
+
+.chart .bar rect {
+  fill: var(--color-text-info, #2563eb);
+}
+
+.chart .muted-bar rect {
+  fill: var(--color-text-tertiary, #9ca3af);
+}
+
+.chart .bar:hover rect {
+  opacity: 0.8;
+}
+
+.chart text {
+  fill: var(--color-text-primary, CanvasText);
+}
+
+.chart .value {
+  fill: var(--color-text-secondary, GrayText);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .axis {
+  stroke: var(--color-border-secondary, #8884);
+}
+
+.error {
+  margin: 0 0 8px;
+}

@@ -1,0 +1,63 @@
+/* The table follows the host's theme through its CSS variables (see shared/styles.css). */
+
+.summary {
+  margin: 0 0 8px;
+}
+
+/* Long pages scroll inside the widget, so a 50-row page doesn't push the chat away. */
+.scroll {
+  max-height: 420px;
+  overflow: auto;
+  border: var(--border-width-regular, 1px) solid var(--color-border-secondary, #8883);
+  border-radius: var(--border-radius-md, 8px);
+  margin-bottom: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: var(--border-width-regular, 1px) solid var(--color-border-tertiary, #8882);
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-background-secondary, Canvas);
+  font-weight: var(--font-weight-semibold, 600);
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Numbers line up by their digits. */
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.error {
+  margin: 0 0 8px;
+}
+
+/* On a narrow screen (a phone), drop the city to keep the money visible. */
+@media (max-width: 480px) {
+  .city {
+    display: none;
+  }
+}

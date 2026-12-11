@@ -1,0 +1,3 @@
+# Widget pages built by scripts/build-widgets.ts (npm run build:widgets).
+# dev, typecheck, test and deploy rebuild them first, so they're never committed.
+src/widgets/generated/

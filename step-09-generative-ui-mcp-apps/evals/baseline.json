@@ -1,0 +1,5 @@
+{
+  "_about": "The pass mark per embeddings model: the question set must find at least `found` of its 10 answerable questions in the top three, and abstain on at least `abstained` of its 2 off-topic ones. CI checks test-lexicon-v1 on every run; npm run eval:retrieval checks the real model. Raise a mark when retrieval improves; never lower one to make a change pass.",
+  "test-lexicon-v1": { "found": 10, "abstained": 2 },
+  "@cf/baai/bge-m3": { "found": 10, "abstained": 2 }
+}

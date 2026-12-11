@@ -1,0 +1,56 @@
+{
+  "name": "learn-mcp-step-09",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build:widgets && node --env-file-if-exists=.env node_modules/wrangler/bin/wrangler.js dev",
+    "build:widgets": "node scripts/build-widgets.ts",
+    "deploy": "npm run build:widgets && wrangler deploy",
+    "typecheck": "npm run build:widgets && wrangler types && tsc && tsc -p test && tsc -p widgets",
+    "test": "npm run build:widgets && node --env-file-if-exists=.env scripts/test.ts",
+    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.ts",
+    "db:status": "node --env-file-if-exists=.env scripts/migrate.ts --status",
+    "db:migrate:all": "node --env-file-if-exists=.env scripts/migrate-all.ts",
+    "db:status:all": "node --env-file-if-exists=.env scripts/migrate-all.ts --status",
+    "tenant:place": "node --env-file-if-exists=.env scripts/place-tenant.ts",
+    "db:sql": "node --env-file-if-exists=.env scripts/run-sql.ts",
+    "db:seed": "node --env-file-if-exists=.env scripts/seed.ts",
+    "db:connector-password": "node --env-file-if-exists=.env scripts/connector-password.ts",
+    "embed": "node --env-file-if-exists=.env scripts/embed.ts",
+    "eval:retrieval": "node --env-file-if-exists=.env scripts/retrieval-eval.ts",
+    "search:explain": "node --env-file-if-exists=.env scripts/explain-search.ts",
+    "auth:schema": "auth generate --config scripts/auth-schema.ts --output scripts/auth-schema.sql --yes"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/mcp": "1.7.29",
+    "@better-auth/oauth-provider": "1.7.29",
+    "@better-auth/sso": "1.7.29",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.29",
+    "pg": "8.16.3",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.2",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@types/node": "22.19.7",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "auth": "1.7.29",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vitest": "4.1.0",
+    "wrangler": "4.170.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261129.1": true
+  }
+}
