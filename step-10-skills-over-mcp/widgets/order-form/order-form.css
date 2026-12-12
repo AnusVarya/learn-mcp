@@ -1,0 +1,117 @@
+/* The form follows the host's theme through its CSS variables (see shared/styles.css). */
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+select,
+input {
+  font: inherit;
+  color: inherit;
+  padding: 6px 8px;
+  border-radius: var(--border-radius-sm, 6px);
+  border: var(--border-width-regular, 1px) solid var(--color-border-primary, #8886);
+  background: var(--color-background-primary, Field);
+  max-width: 100%;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 4px 6px;
+  text-align: left;
+}
+
+thead th {
+  font-weight: var(--font-weight-semibold, 600);
+  border-bottom: var(--border-width-regular, 1px) solid var(--color-border-tertiary, #8883);
+}
+
+.lines select {
+  width: 100%;
+}
+
+.lines input {
+  width: 6.5em;
+  text-align: right;
+}
+
+tfoot th,
+tfoot td {
+  border-top: var(--border-width-regular, 1px) solid var(--color-border-tertiary, #8883);
+  font-weight: var(--font-weight-semibold, 600);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.remove {
+  padding: 2px 8px;
+}
+
+.actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.estimate {
+  text-align: right;
+}
+
+.sum {
+  font-size: var(--font-heading-sm-size, 18px);
+  font-weight: var(--font-weight-semibold, 600);
+  font-variant-numeric: tabular-nums;
+}
+
+.primary {
+  align-self: flex-start;
+  background: var(--color-background-inverse, CanvasText);
+  color: var(--color-text-inverse, Canvas);
+  border-color: transparent;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+}
+
+.placed {
+  margin: 0;
+}
+
+.small {
+  margin: 0;
+  font-size: var(--font-text-xs-size, 12px);
+}
+
+.error {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

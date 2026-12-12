@@ -1,0 +1,14 @@
+{
+  "company": "Indus Wholesale (shared tier)",
+  "documents": [
+    { "file": "discounts.md", "documentId": "discounts", "counts": true },
+    { "file": "returns.md", "documentId": "returns", "counts": true },
+    { "file": "credit-terms.md", "documentId": "credit-terms", "counts": true },
+    {
+      "file": "old-discounts-2025.md",
+      "documentId": "old-discounts-2025",
+      "counts": false,
+      "why": "replaced by discounts.md on 1 January 2026; the sales manager says it no longer applies"
+    }
+  ]
+}

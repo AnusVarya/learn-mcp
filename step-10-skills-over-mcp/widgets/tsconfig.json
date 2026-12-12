@@ -1,0 +1,21 @@
+{
+  // The widgets run in the browser, inside the host's sandboxed iframe, so
+  // they get the DOM types and JSX. The Worker's tsconfig has neither.
+  // scripts/build-widgets.ts bundles them with esbuild; tsc only type-checks.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": [],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

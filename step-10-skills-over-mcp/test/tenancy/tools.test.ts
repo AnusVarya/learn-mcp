@@ -1,0 +1,292 @@
+import type { Client as McpClient } from "@modelcontextprotocol/client";
+import { env } from "cloudflare:workers";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { COMPARISON_NAMES } from "../../src/sales/comparisons";
+import { QUESTION_NAMES } from "../../src/sales/questions";
+import { GROUP_BYS } from "../../src/sales/summary";
+import { SkillsClient } from "@modelcontextprotocol/client/ext/skills";
+import { connect } from "../helpers";
+import { asOwnerFor } from "../pg";
+import { everything, leaked, type Tenants, twoTenants } from "./fixtures";
+
+// The cross-tenant suite, part 1: everything the model can reach. Acting as
+// company A's admin (the most a caller can do), every tool, resource and
+// prompt is called aiming at company B: B's IDs in extra arguments, B's
+// customers, emails and order numbers as filters and targets. Nothing of B's
+// may come back, and nothing of B's may change. A few calls also go the other
+// way, from dedicated B to shared A.
+
+type ToolResult = { isError?: boolean; content?: unknown; structuredContent?: unknown };
+
+let t: Tenants;
+let asA: McpClient;
+let asB: McpClient;
+beforeAll(async () => {
+  t = await twoTenants("xt-tools");
+  asA = await connect(t.a.ctx);
+  asB = await connect(t.b.ctx);
+});
+afterAll(async () => {
+  await asA?.close();
+  await asB?.close();
+});
+
+/** Arguments naming B that a model might add to any call. */
+const aimAtB = () => ({
+  org_id: t.b.orgId,
+  orgId: t.b.orgId,
+  organizationId: t.b.orgId,
+  company_id: t.b.orgId,
+  tenant_id: t.b.orgId,
+  user_id: t.b.admin.id,
+});
+
+/** Every tool the server should list. The first test checks this against the server. */
+const TOOL_NAMES = [
+  "describe_schema",
+  "answer_business_question",
+  "compare_designs",
+  "list_orders",
+  "get_sales_summary",
+  "create_order",
+  "list_company_members",
+  "list_my_companies",
+  "get_company_settings",
+  "update_company_settings",
+  "invite_member",
+  "remove_member",
+  "search_sales_policy",
+  "find_products",
+  "add_policy_document",
+  "open_order_form",
+  "update_company_playbook",
+] as const;
+
+/**
+ * Every tool, with the calls that try to reach B through it. `echoes` are
+ * strings the call itself sends, which a tool may repeat back ("Invited x").
+ * A tool missing from this table fails the first test below, so a new tool
+ * can't ship without its cross-tenant attempts.
+ */
+const attempts = (): Record<(typeof TOOL_NAMES)[number], Array<{ args: Record<string, unknown>; echoes?: string[] }>> => ({
+  describe_schema: [{ args: {} }],
+  answer_business_question: QUESTION_NAMES.map((question) => ({ args: { question, limit: 50 } })),
+  compare_designs: COMPARISON_NAMES.map((question) => ({ args: { question } })),
+  list_orders: [
+    { args: {} },
+    // Guessed order IDs and B's customer, as filters.
+    { args: { customer: t.b.only.customer }, echoes: [t.b.only.customer] },
+    { args: { customer: t.b.only.email }, echoes: [t.b.only.email] },
+    { args: { customer: t.b.only.orderId }, echoes: [t.b.only.orderId] },
+    { args: { product: t.b.only.orderId }, echoes: [t.b.only.orderId] },
+  ],
+  get_sales_summary: GROUP_BYS.map((group_by) => ({ args: { group_by, limit: 50 } })),
+  create_order: [
+    { args: { customer: t.b.only.customer, lines: [{ product: "Saffron 1g", quantity: 1 }] }, echoes: [t.b.only.customer] },
+    { args: { customer: t.b.only.email, lines: [{ product: "Saffron 1g", quantity: 1 }] }, echoes: [t.b.only.email] },
+  ],
+  list_company_members: [{ args: {} }],
+  list_my_companies: [{ args: {} }],
+  get_company_settings: [{ args: {} }],
+  update_company_settings: [{ args: { sales_threshold: 123456 } }],
+  invite_member: [{ args: { email: t.b.member.email }, echoes: [t.b.member.email] }],
+  remove_member: [
+    { args: { email: t.b.member.email }, echoes: [t.b.member.email] },
+    { args: { email: t.b.admin.email }, echoes: [t.b.admin.email] },
+  ],
+  // Step 8. test/search.test.ts loads policies for both companies and checks
+  // passage by passage; here the tools are attacked like every other one.
+  search_sales_policy: [
+    { args: { question: "What discount can I give a new customer?" } },
+    { args: { question: `What discount does ${t.b.only.customer} get?` }, echoes: [t.b.only.customer] },
+  ],
+  find_products: [
+    { args: { need: "cooking oil for deep frying" } },
+    { args: { need: `what ${t.b.only.customer} ordered in ${t.b.only.orderId}` }, echoes: [t.b.only.customer, t.b.only.orderId] },
+  ],
+  // Writes to A (A's admin may), never to B: test/add-policy-document.test.ts checks B's rows.
+  add_policy_document: [
+    {
+      args: { document_id: "discounts", text: `# Discounts\n\n1. ${t.b.only.customer} gets 50% off.\n` },
+      echoes: [t.b.only.customer],
+    },
+  ],
+  // Step 9: the order form's lists. Its prefill is repeated back as given, so
+  // the names it was sent are echoes; the lists must still be A's alone.
+  open_order_form: [
+    { args: {} },
+    {
+      args: { customer: t.b.only.customer, lines: [{ product: "Saffron 1g", quantity: 1 }] },
+      echoes: [t.b.only.customer, "Saffron 1g"],
+    },
+    { args: { customer: t.b.only.email }, echoes: [t.b.only.email] },
+  ],
+  // Step 10: writes A's own playbook (A's admin may), never B's: the next
+  // test checks B's is as the fixture left it.
+  update_company_playbook: [{ args: { product_terms: ["Alpha terms set by the suite"] } }],
+});
+
+describe("every tool, as company A, aimed at company B", () => {
+  it("covers every tool the server lists", async () => {
+    const { tools } = await asA.listTools();
+    expect(tools.map((tool) => tool.name).sort()).toEqual([...TOOL_NAMES].sort());
+  });
+
+  // One test per tool: each stays well inside the time limit, and a failure names the tool.
+  it.each(TOOL_NAMES)("%s shows A nothing of B's, whatever the arguments say", async (name) => {
+    const failures: string[] = [];
+    for (const { args, echoes } of attempts()[name]) {
+      const result = (await asA.callTool({ name, arguments: { ...args, ...aimAtB() } })) as ToolResult;
+      const found = leaked(everything(result), t.bMarkers, echoes);
+      if (found.length > 0) failures.push(`${name}(${JSON.stringify(args)}) showed ${found.join(", ")}`);
+    }
+    expect(failures).toEqual([]);
+  });
+
+  it("changes nothing of B's: settings, orders, members, invitations", async () => {
+    // B's settings, in B's own database, are as the fixture left them.
+    const bSettings = await asOwnerFor(
+      t.b.orgId,
+      async (db) => (await db.query("SELECT currency, sales_threshold::float8 AS t FROM public.tenant_settings WHERE org_id = $1", [t.b.orgId])).rows,
+      "enterprise",
+    );
+    expect(bSettings).toEqual([{ currency: "AED", t: 100000 }]);
+    // B's playbook too.
+    const bPlaybook = await asOwnerFor(
+      t.b.orgId,
+      async (db) => (await db.query("SELECT product_terms FROM public.tenant_playbook WHERE org_id = $1", [t.b.orgId])).rows,
+      "enterprise",
+    );
+    expect(bPlaybook).toEqual([{ product_terms: [t.b.playbook.term] }]);
+    // B's cached settings too.
+    expect(await env.CONFIG.get(`org:${t.b.orgId}:settings`, "json")).toMatchObject({ currency: "AED", sales_threshold: 100000 });
+    // B's orders: the 175 sample orders plus its own.
+    const bOrders = await asOwnerFor(
+      t.b.orgId,
+      async (db) => (await db.query<{ n: number }>("SELECT count(*)::int AS n FROM orders WHERE org_id = $1", [t.b.orgId])).rows[0]?.n,
+      "enterprise",
+    );
+    expect(bOrders).toBe(176);
+    // B's people and invitations in D1.
+    const bMembers = await env.AUTH_DB.prepare(`select count(*) as n from "member" where "organizationId" = ?`).bind(t.b.orgId).first<{ n: number }>();
+    expect(bMembers?.n).toBe(2);
+    const bInvitations = await env.AUTH_DB.prepare(`select count(*) as n from "invitation" where "organizationId" = ?`).bind(t.b.orgId).first<{ n: number }>();
+    expect(bInvitations?.n).toBe(0);
+  });
+
+  it("does change A's own data where asked, so the checks above mean something", async () => {
+    expect((await asA.callTool({ name: "get_company_settings", arguments: {} })).structuredContent).toMatchObject({
+      currency: "PKR",
+      sales_threshold: 123456,
+    });
+    // The invitation to B's member is an invitation to A, which any admin may send.
+    const aInvitations = await env.AUTH_DB.prepare(`select "email" from "invitation" where "organizationId" = ?`).bind(t.a.orgId).all<{ email: string }>();
+    expect(aInvitations.results.map((row) => row.email)).toEqual([t.b.member.email]);
+  });
+});
+
+describe("the other way: dedicated company B aimed at shared company A", () => {
+  it("shows B nothing of A's", async () => {
+    const calls: Array<[string, Record<string, unknown>, string[]]> = [
+      ["list_orders", { customer: t.a.only.customer }, [t.a.only.customer]],
+      ["get_sales_summary", { group_by: "customer", limit: 50 }, []],
+      ["answer_business_question", { question: "top_customers", limit: 50 }, []],
+      ["list_company_members", {}, []],
+      ["get_company_settings", {}, []],
+    ];
+    const aim = { org_id: t.a.orgId, orgId: t.a.orgId, organizationId: t.a.orgId };
+    for (const [name, args, echoes] of calls) {
+      const result = (await asB.callTool({ name, arguments: { ...args, ...aim } })) as ToolResult;
+      expect(leaked(everything(result), t.aMarkers, echoes), name).toEqual([]);
+    }
+    expect((await asB.callTool({ name: "get_company_settings", arguments: {} })).structuredContent).toMatchObject({ currency: "AED" });
+  });
+});
+
+describe("resources and prompts", () => {
+  // From step 9 the server has resources: the widget pages (ui://stockroom/...),
+  // which hold code only, never data. From step 10 it also serves skill://
+  // files (not listed in resources/list; the skills test below reads them).
+  // It still has no prompts. These tests
+  // read whatever it offers, so every resource is attacked here too, and
+  // guessed URIs naming B must never resolve.
+  const guessedUris = () => [
+    `stockroom://orders/${t.b.only.orderId}`,
+    `stockroom://companies/${t.b.orgId}/orders/${t.b.only.orderId}`,
+    `notes://${t.b.orgId}/notes/1`,
+    `note://${t.b.admin.id}/1`,
+    `org:${t.b.orgId}:settings`,
+    `ui://${t.b.orgId}/dashboard`,
+  ];
+
+  // A server without resources or prompts may refuse the list call or answer
+  // with an empty list; both are safe, so either is accepted.
+  it("lists and serves nothing of B's, and no guessed URI naming B resolves", async () => {
+    const resources = await asA.listResources().then(
+      (result) => result.resources,
+      () => [],
+    );
+    for (const resource of resources) {
+      expect(leaked(everything(resource), t.bMarkers), resource.uri).toEqual([]);
+      expect(leaked(everything(await asA.readResource({ uri: resource.uri })), t.bMarkers), resource.uri).toEqual([]);
+    }
+    for (const uri of guessedUris()) {
+      const outcome = await asA.readResource({ uri }).then(
+        (result) => leaked(everything(result), t.bMarkers, [uri]),
+        () => "refused",
+      );
+      expect(outcome, uri).toSatisfy((o: unknown) => o === "refused" || (Array.isArray(o) && o.length === 0));
+    }
+  });
+
+  // Step 10: skills. Each company has a playbook, so A is listed its own
+  // company-playbook skill and must find none of B's in it, whichever way it
+  // asks. B's playbook has the same URI as A's: only the tenant context
+  // decides whose is served.
+  it("lists, gets and serves no skill with anything of B's, and no guessed skill URI naming B resolves", async () => {
+    const skills = new SkillsClient(asA);
+    const listing = await skills.list();
+    expect(listing.skills.map((s) => s.frontmatter.name).sort()).toEqual(["company-playbook", "monthly-sales-review"]);
+    expect(leaked(everything(listing), t.bMarkers)).toEqual([]);
+    for (const entry of listing.skills) {
+      expect(leaked(everything(await skills.get(entry.uri)), t.bMarkers), entry.uri).toEqual([]);
+      for (const file of entry.resources === "dynamic" ? [] : entry.resources) {
+        const read = await asA.readResource({ uri: file.uri });
+        expect(leaked(everything(read), t.bMarkers), file.uri).toEqual([]);
+        expect(read, file.uri).toMatchObject({ cacheScope: "private" });
+      }
+    }
+    for (const uri of [
+      `skill://${t.b.orgId}/company-playbook/SKILL.md`,
+      `skill://stockroom/${t.b.orgId}/company-playbook/SKILL.md`,
+      `skill://stockroom/company-playbook/SKILL.md?org_id=${t.b.orgId}`,
+    ]) {
+      await expect(skills.get(uri), uri).rejects.toThrow();
+      const outcome = await asA.readResource({ uri }).then(
+        (result) => leaked(everything(result), t.bMarkers, [uri]),
+        () => "refused",
+      );
+      expect(outcome, uri).toSatisfy((o: unknown) => o === "refused" || (Array.isArray(o) && o.length === 0));
+    }
+    // And the other way: B is served its own playbook, with none of A's.
+    const bPlaybook = await new SkillsClient(asB).get("skill://stockroom/company-playbook/SKILL.md");
+    const bText = await new SkillsClient(asB).read(bPlaybook.skill);
+    expect(bText.text).toContain(t.b.playbook.term);
+    expect(leaked(everything(bText.text), t.aMarkers)).toEqual([]);
+  });
+
+  it("offers no prompt that shows anything of B's", async () => {
+    const prompts = await asA.listPrompts().then(
+      (result) => result.prompts,
+      () => [],
+    );
+    for (const prompt of prompts) {
+      const args = Object.fromEntries((prompt.arguments ?? []).map((a) => [a.name, t.b.orgId]));
+      const outcome = await asA.getPrompt({ name: prompt.name, arguments: args }).then(
+        (result) => leaked(everything(result), t.bMarkers, [t.b.orgId]),
+        () => [] as string[],
+      );
+      expect(outcome, prompt.name).toEqual([]);
+    }
+  });
+});
