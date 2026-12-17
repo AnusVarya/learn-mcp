@@ -1,0 +1,33 @@
+/* The charts in charts.tsx. They follow the host's theme through its CSS variables (see styles.css). */
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 12px;
+}
+
+.chart .bar rect {
+  fill: var(--color-text-info, #2563eb);
+}
+
+.chart .muted-bar rect {
+  fill: var(--color-text-tertiary, #9ca3af);
+}
+
+.chart .bar:hover rect {
+  opacity: 0.8;
+}
+
+.chart text {
+  fill: var(--color-text-primary, CanvasText);
+}
+
+.chart .value {
+  fill: var(--color-text-secondary, GrayText);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .axis {
+  stroke: var(--color-border-secondary, #8884);
+}

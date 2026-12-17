@@ -1,0 +1,13 @@
+order_ref,customer,order_date,product,quantity
+IMP-001,Gulshan Mart,2026-12-14,Sunflower Oil 5L,4
+IMP-001,Gulshan Mart,2026-12-14,Basmati Rice 5kg,10
+IMP-002,accounts@libertygrocers.pk,,Black Tea 950g,6
+IMP-002,accounts@libertygrocers.pk,,Red Lentils 1kg,20
+IMP-003,Anarkali Traders,2026-12-10,Chakki Atta 10kg,8
+IMP-004,Karachi Mega Mart,,Saffron 1g,2
+IMP-005,Clock Tower Mart,,Saffron 1kg,1
+IMP-006,Gulshan Mart,2027-03-01,Canola Oil 3L,3
+IMP-007,Liberty Grocers,,Mango Juice 1L x12,two
+IMP-008,Anarkali Traders,,Glucose Biscuits x48,5
+IMP-008,Anarkali Traders,,Glucose Biscuits x48,2
+IMP-009,Clock Tower Mart,2026-12-12,Sella Rice 10kg,12
