@@ -89,7 +89,7 @@ monthly target, show me what drove it and prepare this year's report." Then crea
 - The target was PKR 1,000 because December had no sales before this order, and the test sets it to the total plus 1,000.
 - "Create an order for Gulshan Mart: 2 of Sunflower Oil 5L" opened the order form in ChatGPT and didn't place the order.
   That is how `open_order_form` is meant to work: the user presses **Place order**. So there is one order, not two.
-- Asked to "watch for new orders", the AI app set up an hourly check instead of subscribing to the events.
+- Asked to "watch for new orders", Claude set up an hourly check instead of subscribing to the events (`claude.png`).
 
 ## Events support in each client (17 December 2026)
 
@@ -183,7 +183,7 @@ The Workflow needs no command: `npm run deploy` registers it.
 
 Check
 
-- [ ] `npm run typecheck` and `npm test`
+- [x] `npm run typecheck` and `npm test` (all tests passed, 17 December 2026)
 
 Deploy (when ready)
 
@@ -200,6 +200,10 @@ Deploy (when ready)
 - [x] Set a monthly target with `update_company_playbook`, or `sales.threshold_reached` is never sent.
 - [x] Trigger both events and read them back (see "Results on the live server").
 - [ ] Approve ChatGPT's callback host and receive an event by webhook, or note here that ChatGPT didn't subscribe.
+
+## Project defence
+
+Video: (add the link here)
 
 ## Reflection
 
