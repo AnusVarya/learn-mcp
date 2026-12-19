@@ -1,0 +1,95 @@
+# Step 17's checks on every push: the architecture rules, the typecheck and the
+# whole test suite, in the Workers runtime (Cloudflare's Vitest plugin).
+#
+# The tests get a Postgres of their own: a pgvector container in this run,
+# through TEST_DATABASE_URL (scripts/test.ts), so CI needs no Neon key and uses
+# none of your Neon branches. Locally, npm test still uses a throwaway Neon
+# branch. The Worker's secrets are made up for each run and thrown away with it.
+#
+# Nothing here deploys: you deploy by hand (npm run deploy).
+
+name: step-17
+
+on:
+  push:
+  workflow_dispatch:
+
+# A newer push to the same branch replaces a run still in progress.
+concurrency:
+  group: step-17-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+
+    services:
+      postgres:
+        # Postgres 17 with pgvector (search by meaning, step 8), as on Neon.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Architecture rules (ARCHITECTURE.md)
+        run: npm run check:architecture
+
+      - name: Throwaway secrets for the tests
+        # .dev.vars is never committed. The tests need the Worker's two secrets
+        # to exist, not to be your real ones.
+        run: |
+          cp .dev.vars.example .dev.vars
+          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .dev.vars
+          sed -i "s|^CONFIRMATION_KEY=.*|CONFIRMATION_KEY=$(openssl rand -hex 32)|" .dev.vars
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: A test database set up like Neon's
+        # On Neon the owner role isn't a superuser, and that matters: a
+        # superuser skips row-level security. So the tests' owner here is an
+        # ordinary role that owns both databases, as neondb_owner does, and the
+        # superuser only installs pgvector first (migration 0011's CREATE
+        # EXTENSION IF NOT EXISTS then finds it). scripts/test.ts migrates both
+        # databases and makes stockroom_app itself.
+        env:
+          ADMIN: postgresql://postgres:postgres@localhost:5432
+        run: |
+          psql "$ADMIN/postgres" -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE stockroom_owner LOGIN PASSWORD 'owner' CREATEDB CREATEROLE" \
+            -c "CREATE DATABASE stockroom_test OWNER stockroom_owner" \
+            -c "CREATE DATABASE stockroom_enterprise OWNER stockroom_owner"
+          for db in stockroom_test stockroom_enterprise; do
+            psql "$ADMIN/$db" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS vector"
+          done
+
+      - name: Tests
+        env:
+          TEST_DATABASE_URL: postgresql://stockroom_owner:owner@localhost:5432/stockroom_test
+        run: npm test
