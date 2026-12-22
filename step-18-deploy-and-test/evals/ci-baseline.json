@@ -1,0 +1,8 @@
+{
+  "_about": "The release gate's baseline (step 18): the verdict counts of a run of npm run evals against staging that you reviewed, which every later run must hold to before a production release (scripts/eval-gate.ts). allowedDrop is how many fewer passes still count as no drop, for the model's run-to-run noise. A part that is null has no baseline yet, so every release is blocked until you record one with npm run evals:baseline (evals/README.md). Raise it when the score improves; never lower it to let a change through. promptsSha256 is evals/prompts.json's fingerprint: change the prompts and you must record a new baseline.",
+  "model": "claude-sonnet-5-5",
+  "promptsSha256": "e67d03347961792ecfa9f1eeac968047b1494611d379c6d3144cbdb882c88c50",
+  "runs": 3,
+  "choice": null,
+  "live": null
+}

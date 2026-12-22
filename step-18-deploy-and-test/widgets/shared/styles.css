@@ -1,0 +1,48 @@
+/*
+ * Shared widget styles. Colours, fonts and corners come from the host's
+ * standard MCP Apps CSS variables (useHostStyles sets them), so a widget
+ * matches Claude or ChatGPT, light or dark. Each has a fallback for a host
+ * that sends none.
+ */
+:root {
+  color-scheme: light dark;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: var(--font-text-sm-size, 14px);
+  color: var(--color-text-primary, CanvasText);
+  background: transparent;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.widget {
+  padding: 12px;
+}
+
+.muted {
+  color: var(--color-text-secondary, GrayText);
+}
+
+.error {
+  color: var(--color-text-danger, #b42318);
+}
+
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: var(--border-radius-md, 8px);
+  border: var(--border-width-regular, 1px) solid var(--color-border-primary, #8884);
+  background: var(--color-background-secondary, ButtonFace);
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  color: var(--color-text-disabled, GrayText);
+}

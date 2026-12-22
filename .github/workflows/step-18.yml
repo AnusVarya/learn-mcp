@@ -1,0 +1,256 @@
+# Step 18's pipeline: test every push, deploy main to staging, check the
+# evals against staging, then deploy to production after a manual approval.
+#
+#   check              every push, every branch: architecture rules, typecheck
+#                      and the whole test suite (as in step 17).
+#   deploy-staging     pushes to main only, after check: migrations, then
+#                      `npm run deploy:staging`.
+#   evals              after staging is deployed: the release gate checks this
+#                      release's hand-typed eval sheet against staging
+#                      (evals/manual-runs/v<version>.md) and fails the job if
+#                      it's missing or unfinished, or a client's passes dropped
+#                      below evals/manual-baseline.json. A failed gate stops
+#                      the release. (Zero-cost: no Claude API key.)
+#   deploy-production  after the gate passes, and only once you approve it in
+#                      GitHub (the production environment's required reviewer):
+#                      migrations, then `npm run release:upload:production`,
+#                      which uploads the new version WITHOUT sending it traffic.
+#                      You then roll it out step by step, or roll it back, by
+#                      hand (RELEASE-CHECKLIST.md). The very first production
+#                      release is a full deploy you run yourself:
+#                      npm run release:upload:production -- --first
+#
+# Each job gets only the secrets it needs, from its own GitHub environment
+# (Settings > Environments; evals/README.md and NOTES.md list them):
+#   staging        CLOUDFLARE_API_TOKEN, MIGRATE_DATABASE_URL,
+#                  MIGRATE_DATABASE_URL_HYPERDRIVE_ENTERPRISE (step-18-staging's owner)
+#   production     CLOUDFLARE_API_TOKEN, MIGRATE_DATABASE_URL,
+#                  MIGRATE_DATABASE_URL_HYPERDRIVE_ENTERPRISE (step-18's owner),
+#                  with you as its required reviewer
+# No secret is in this file or in the repo.
+
+name: step-18
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # No Wrangler usage reports from CI.
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A newer push to the same branch replaces a check still in progress. The
+    # deploy jobs below are never cancelled halfway.
+    concurrency:
+      group: step-18-check-${{ github.ref }}
+      cancel-in-progress: true
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+
+    # The tests get a Postgres of their own: a pgvector container in this run,
+    # through TEST_DATABASE_URL (scripts/test.ts), so this job needs no Neon key
+    # and uses none of your Neon branches.
+    services:
+      postgres:
+        # Postgres 17 with pgvector (search by meaning, step 8), as on Neon.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Architecture rules (ARCHITECTURE.md)
+        run: npm run check:architecture
+
+      - name: Throwaway secrets for the tests
+        # .dev.vars is never committed. The tests need the Worker's two secrets
+        # to exist, not to be your real ones.
+        run: |
+          cp .dev.vars.example .dev.vars
+          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .dev.vars
+          sed -i "s|^CONFIRMATION_KEY=.*|CONFIRMATION_KEY=$(openssl rand -hex 32)|" .dev.vars
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: A test database set up like Neon's
+        # On Neon the owner role isn't a superuser, and that matters: a
+        # superuser skips row-level security. So the tests' owner here is an
+        # ordinary role that owns both databases, as neondb_owner does, and the
+        # superuser only installs pgvector first.
+        env:
+          ADMIN: postgresql://postgres:postgres@localhost:5432
+        run: |
+          psql "$ADMIN/postgres" -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE stockroom_owner LOGIN PASSWORD 'owner' CREATEDB CREATEROLE" \
+            -c "CREATE DATABASE stockroom_test OWNER stockroom_owner" \
+            -c "CREATE DATABASE stockroom_enterprise OWNER stockroom_owner"
+          for db in stockroom_test stockroom_enterprise; do
+            psql "$ADMIN/$db" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS vector"
+          done
+
+      - name: Tests
+        env:
+          TEST_DATABASE_URL: postgresql://stockroom_owner:owner@localhost:5432/stockroom_test
+        run: npm test
+
+  deploy-staging:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # One deploy to staging at a time, in order, never cancelled halfway.
+    concurrency:
+      group: step-18-staging
+      cancel-in-progress: false
+    environment:
+      name: staging
+      url: https://learn-mcp-step-18-staging.anastoufiq-c.workers.dev/mcp
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      # Migrations run before the new code, so they must only add things the
+      # old code can live with (a new column, a new table). Never drop or
+      # rename in the same release that stops using something.
+      - name: D1 migrations (sign-in database)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run d1:migrate:staging
+
+      - name: Neon migrations (step-18-staging, both databases)
+        # No .env in CI, so the script reads these from the job's environment.
+        env:
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+          MIGRATE_DATABASE_URL_HYPERDRIVE_ENTERPRISE: ${{ secrets.MIGRATE_DATABASE_URL_HYPERDRIVE_ENTERPRISE }}
+        run: npm run db:migrate:all
+
+      - name: Deploy to staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run deploy:staging
+
+  evals:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The zero-cost release gate: no Claude API key. You type the 30 eval
+    # prompts by hand into claude.ai and ChatGPT against staging, record the
+    # first-try results in evals/manual-runs/v<version>.md and commit it. This
+    # job checks that sheet against evals/manual-baseline.json, and fails (so
+    # production never starts) when it's missing, unfinished, for another
+    # version, or a client's passes dropped (scripts/manual-score.ts).
+    # (`npm run evals`, the automatic run through the Claude API, is still
+    # there for when you have a key.)
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Release gate (this release's hand-typed eval sheet)
+        run: npm run evals:manual-gate
+
+  deploy-production:
+    needs: evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: step-18-production
+      cancel-in-progress: false
+    # The manual approval: GitHub waits here until a required reviewer of the
+    # production environment approves this deployment.
+    environment:
+      name: production
+      url: https://learn-mcp-step-18.anastoufiq-c.workers.dev/mcp
+    defaults:
+      run:
+        working-directory: step-18-deploy-and-test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-18-deploy-and-test/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: D1 migrations (sign-in database)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run d1:migrate:production
+
+      - name: Neon migrations (step-18, both databases)
+        env:
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+          MIGRATE_DATABASE_URL_HYPERDRIVE_ENTERPRISE: ${{ secrets.MIGRATE_DATABASE_URL_HYPERDRIVE_ENTERPRISE }}
+        run: npm run db:migrate:all
+
+      - name: Upload the new version to production (no traffic yet)
+        # Checks the version and CHANGELOG.md, then `wrangler versions upload`.
+        # Production keeps serving the current version until you shift traffic
+        # (RELEASE-CHECKLIST.md, section 3). The job's summary says what's next.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run release:upload:production
+
+      - name: Next steps
+        run: |
+          {
+            echo "## Uploaded to production, with no traffic yet"
+            echo ""
+            echo "Follow RELEASE-CHECKLIST.md, section 3, on your computer:"
+            echo ""
+            echo '1. `npm run release:status:production`: note the current version, your rollback target.'
+            echo '2. `npm run release:shift:production -- <new>@10% <old>@90%`, then watch (section 4).'
+            echo '3. 50%, then 100%. Or `npm run release:rollback:production -- <old>`.'
+          } >> "$GITHUB_STEP_SUMMARY"

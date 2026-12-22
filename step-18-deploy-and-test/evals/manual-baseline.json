@@ -1,0 +1,16 @@
+{
+  "_about": "The zero-cost release gate's baseline (step 18): each client's first-try passes in a hand-typed run of the 30 eval prompts against staging (evals/manual-runs/v<version>.md) that you reviewed. Every later release's sheet must hold to it (scripts/manual-evals.ts gate). allowedDrop is how many fewer passes per client still count as no drop. clients is null until you record one with npm run evals:manual-baseline, so every release is blocked until then. Raise it when the score improves; never lower it to let a change through. promptsSha256 is evals/prompts.json's fingerprint: change the prompts and you must record a new baseline.",
+  "version": "1.0.0",
+  "promptsSha256": "e67d03347961792ecfa9f1eeac968047b1494611d379c6d3144cbdb882c88c50",
+  "allowedDrop": 2,
+  "clients": {
+    "claude.ai": {
+      "pass": 30,
+      "of": 30
+    },
+    "ChatGPT": {
+      "pass": 30,
+      "of": 30
+    }
+  }
+}
