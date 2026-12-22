@@ -123,10 +123,14 @@ describe("add_policy_document", () => {
 });
 
 describe("add_policy_document keeps to the signed-in company", () => {
-  it("writes to A even when the arguments name B, and B sees none of it", async () => {
+  it("refuses arguments that name a company, and writes for A without B seeing it", async () => {
     const text = "# Gifts\n\n1. Saffron buyers get a free gift box at Eid.\n";
     const aim = { org_id: t.b.orgId, orgId: t.b.orgId, company_id: t.b.orgId, tenant_id: t.b.orgId };
-    const result = await add(asA, { document_id: "gifts", text, ...aim });
+    // Step 16: inputs are strict, so naming a company stops the call before the tool runs.
+    expect((await add(asA, { document_id: "gifts", text, ...aim })).isError).toBe(true);
+    expect(await passages(t.a.orgId, "gifts")).toEqual([]);
+    expect(await passages(t.b.orgId, "gifts", "enterprise")).toEqual([]);
+    const result = await add(asA, { document_id: "gifts", text });
     expect(result.isError).toBeFalsy();
     expect(await passages(t.a.orgId, "gifts")).toHaveLength(1);
     expect(await passages(t.b.orgId, "gifts", "enterprise")).toEqual([]);

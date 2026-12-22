@@ -305,11 +305,15 @@ describe("list_recent_events, the fallback", () => {
     for (let i = 0; i < 3; i++) await record(a, orderEvent(1, "Only In A"));
     await record(b, orderEvent(2, "Only In B"));
     const cursorFromA = (await list(inA)).structuredContent.cursor;
-    for (const args of [{}, { after: encodeCursor(0) }, { after: cursorFromA }, { org_id: a.orgId, after: encodeCursor(0) }, { name: "order.created", limit: 50 }]) {
+    for (const args of [{}, { after: encodeCursor(0) }, { after: cursorFromA }, { name: "order.created", limit: 50 }]) {
       const result = await list(inB, args);
       expect(JSON.stringify(result), JSON.stringify(args)).not.toContain("Only In A");
       expect(JSON.stringify(result)).not.toContain(a.orgId);
     }
+    // Step 16: inputs are strict, so naming a company is refused.
+    const named = await rpc(inB, "tools/call", { name: "list_recent_events", arguments: { org_id: a.orgId, after: encodeCursor(0) } });
+    expect(named.result!.isError).toBe(true);
+    expect(JSON.stringify(named.result)).not.toContain("Only In A");
     expect((await list(inB)).content[0]!.text).toContain("Only In B");
     // The same person, connected to the other company, sees that one's instead.
     expect((await list({ ...inB, orgId: a.orgId })).structuredContent.events).toHaveLength(3);

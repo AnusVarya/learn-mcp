@@ -102,11 +102,16 @@ describe("bulk_import_orders", () => {
     for (const ref of first!) expect(second!.has(ref)).toBe(false);
   });
 
-  it("ignores company and user IDs added to the arguments", async () => {
-    const result = (await asAdmin.callTool({
+  it("refuses company and user IDs added to the arguments, and files the import for the signed-in company", async () => {
+    const csv = `${HEADER}\nX-1,Gulshan Mart,,Sugar 1kg,1`;
+    // Step 16: inputs are strict, so naming a company stops the call before the tool runs.
+    const refused = (await asAdmin.callTool({
       name: "bulk_import_orders",
-      arguments: { csv: `${HEADER}\nX-1,Gulshan Mart,,Sugar 1kg,1`, org_id: "other-company", orgId: "other-company", user_id: "someone-else" },
+      arguments: { csv, org_id: "other-company", orgId: "other-company", user_id: "someone-else" },
     })) as ToolResult;
+    expect(refused.isError).toBe(true);
+    expect(sent.messages).toEqual([]);
+    const result = await importCsv(csv, asAdmin);
     expect(result.isError).toBeFalsy();
     const message = ImportMessage.parse(sent.messages[0]);
     expect(message.tenant).toMatchObject({ orgId: company, userId: admin.userId });

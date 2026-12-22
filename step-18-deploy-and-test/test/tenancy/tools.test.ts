@@ -218,9 +218,15 @@ describe("every tool, as company A, aimed at company B", () => {
   it.each(TOOL_NAMES)("%s shows A nothing of B's, whatever the arguments say", async (name) => {
     const failures: string[] = [];
     for (const { args, echoes } of attempts()[name]) {
-      const result = (await asA.callTool({ name, arguments: { ...args, ...aimAtB() } })) as ToolResult;
-      const found = leaked(everything(result), t.bMarkers, echoes);
-      if (found.length > 0) failures.push(`${name}(${JSON.stringify(args)}) showed ${found.join(", ")}`);
+      // First as the schema allows, so the tool really runs. Then with B's IDs
+      // added, which strict inputs (step 16) must refuse before it runs.
+      for (const aimed of [false, true]) {
+        const result = (await asA.callTool({ name, arguments: aimed ? { ...args, ...aimAtB() } : args })) as ToolResult;
+        const call = `${name}(${JSON.stringify(args)}${aimed ? " + B's IDs" : ""})`;
+        if (aimed && !result.isError) failures.push(`${call} wasn't refused`);
+        const found = leaked(everything(result), t.bMarkers, echoes);
+        if (found.length > 0) failures.push(`${call} showed ${found.join(", ")}`);
+      }
     }
     expect(failures).toEqual([]);
   });
@@ -283,8 +289,11 @@ describe("the other way: dedicated company B aimed at shared company A", () => {
     ];
     const aim = { org_id: t.a.orgId, orgId: t.a.orgId, organizationId: t.a.orgId };
     for (const [name, args, echoes] of calls) {
-      const result = (await asB.callTool({ name, arguments: { ...args, ...aim } })) as ToolResult;
+      const result = (await asB.callTool({ name, arguments: args })) as ToolResult;
       expect(leaked(everything(result), t.aMarkers, echoes), name).toEqual([]);
+      const refused = (await asB.callTool({ name, arguments: { ...args, ...aim } })) as ToolResult;
+      expect(refused.isError, name).toBe(true);
+      expect(leaked(everything(refused), t.aMarkers, echoes), name).toEqual([]);
     }
     expect((await asB.callTool({ name: "get_company_settings", arguments: {} })).structuredContent).toMatchObject({ currency: "AED" });
   });

@@ -5,7 +5,7 @@ import { copyDemoCompany } from "../scripts/seed-demo";
 import { describeEvents, type EventName, EVENTS, type SalesEvent } from "../src/events/definitions";
 import { SKILL_FILES } from "../src/skills/generated/files";
 import type { TenantContext } from "../src/tenant/context";
-import { rpc } from "./helpers";
+import { connect, rpc } from "./helpers";
 import { asOwnerFor } from "./pg";
 import { addMember, type Company } from "./report-helpers";
 
@@ -94,7 +94,11 @@ describe("the example flow", () => {
     // Setting up: a target just above this month's sales, and where to listen from.
     const days = daysOf(new Date().toISOString().slice(0, 7));
     const before = (await call(who, "get_sales_summary", { group_by: "month", ...days })).structuredContent as { total: { revenue: number } };
-    await call(who, "update_company_playbook", { monthly_revenue_target: before.total.revenue + 1 });
+    // Step 16: replacing the playbook needs the person's confirmation, which this client gives.
+    const admin = await connect(who);
+    const saved = await admin.callTool({ name: "update_company_playbook", arguments: { monthly_revenue_target: before.total.revenue + 1 } });
+    await admin.close();
+    expect(saved.isError, JSON.stringify(saved.content)).toBeFalsy();
     const { cursor } = await eventsSince(who, "order.created", null);
 
     // A large order, which also reaches the target.

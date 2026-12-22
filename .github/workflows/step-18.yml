@@ -108,7 +108,7 @@ jobs:
           ADMIN: postgresql://postgres:postgres@localhost:5432
         run: |
           psql "$ADMIN/postgres" -v ON_ERROR_STOP=1 \
-            -c "CREATE ROLE stockroom_owner LOGIN PASSWORD 'owner' CREATEDB CREATEROLE" \
+            -c "CREATE ROLE stockroom_owner LOGIN PASSWORD 'owner' CREATEDB CREATEROLE BYPASSRLS" \
             -c "CREATE DATABASE stockroom_test OWNER stockroom_owner" \
             -c "CREATE DATABASE stockroom_enterprise OWNER stockroom_owner"
           for db in stockroom_test stockroom_enterprise; do
