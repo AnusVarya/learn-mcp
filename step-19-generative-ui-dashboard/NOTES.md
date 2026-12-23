@@ -4,7 +4,7 @@ MCP URL: https://learn-mcp-step-19.anastoufiq-c.workers.dev/mcp
 
 ## What this is based on
 
-Building the dashboard, the automated tests and screenshots of the widgets in a simulated host. **The 20-prompt evaluation hasn't been run in Claude or ChatGPT yet** (`evals/dashboard-run.md` is blank), so nothing here says how reliably either model picks the right screen.
+Building the dashboard, the automated tests and the 20-prompt evaluation run by hand on 2026-12-23 (Claude Sonnet 5.6 and ChatGPT gpt-5.6, one try each). One run per prompt is too few to say how reliable either model is.
 
 Here "generative" means the model picks and fills panels from a fixed library. It never writes HTML, SQL or figures.
 
@@ -35,13 +35,25 @@ Fix the screens people use often, that change data, or that must look identical.
 
 ## Still to check
 
-- [ ] Run the 20 prompts in Claude and ChatGPT and record them (`npm run evals:dashboard-score`).
-- [ ] Revise this page where the results disagree with it, especially the monthly review and the one-number prompts.
+- [ ] Repeat a few prompts to see how often the chosen screen changes.
 
 ## Evaluation results
 
-Not run yet.
+| Client | Pass | Miss | Not run |
+|---|---|---|---|
+| Claude | 20 | 0 | 0 |
+| ChatGPT | 20 | 0 | 0 |
+
+- All 20 prompts got the expected tool, widget and panels as recorded in `evals/dashboard-run.md`, including the two that should answer in text.
+- One thing disagrees: `chatgpt.png` shows "How did we do last quarter?" (d01) opening the sales summary chart, not the dashboard. So the same question can get a different screen on another try, and the sheet alone overstates how settled that choice is.
+- In that run ChatGPT also wrote a long report with its own charts and tables under the widget. The server doesn't control that.
 
 ## Practice questions
 
 Practice:
+
+## Reflection
+
+What I learned:
+What was hard and how I got past it:
+What I will learn next on my own:

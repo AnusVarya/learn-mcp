@@ -44,7 +44,7 @@ export function renderDashboardSheet(prompts: DashboardPrompt[], server: string)
   const code = (name: string) => `\`${name}\``;
   const rows = prompts.map((p) => {
     const tool = code(p.tool) + (p.also_ok?.length ? ` (also ok: ${p.also_ok.map(code).join(", ")})` : "");
-    return `| ${p.id} | ${p.prompt} | ${tool} | ${p.widget ?? "none"} | ${p.panels?.join(", ") ?? ""} |  |  | ${p.note ?? ""} |`;
+    return `| ${p.id} | ${p.prompt} | ${tool} | ${p.widget ?? "none"} | ${p.panels?.join(", ") ?? "—"} |  |  | ${p.note ?? ""} |`;
   });
   return [
     "# Dashboard evaluation",
