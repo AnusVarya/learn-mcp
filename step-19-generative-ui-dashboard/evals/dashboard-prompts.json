@@ -1,0 +1,184 @@
+{
+  "_about": "Step 19 evaluation: 20 prompts typed by hand into Claude and ChatGPT. tool and widget are what should happen (widget null: a text answer). panels are the ones a dashboard must include ('kpi:revenue', 'chart:city', 'forecast'); extra panels are fine. also_ok tools count as 'alt'. test/dashboard-evals.test.ts checks every expectation against the server. Separate from prompts.json, the release gate.",
+  "prompts": [
+    {
+      "id": "d01",
+      "prompt": "How did we do last quarter?",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "kpi:revenue"
+      ],
+      "note": "Period: last quarter."
+    },
+    {
+      "id": "d02",
+      "prompt": "Give me a quick picture of this year so far: revenue, orders and what drove it.",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "kpi:revenue",
+        "kpi:orders",
+        "chart:product"
+      ]
+    },
+    {
+      "id": "d03",
+      "prompt": "Prepare November's sales review.",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "kpi:revenue",
+        "kpi:orders",
+        "chart:category",
+        "chart:customer",
+        "chart:product",
+        "table:large_orders"
+      ],
+      "note": "The monthly-sales-review skill; reading the company settings first is fine."
+    },
+    {
+      "id": "d04",
+      "prompt": "What sales should we expect next quarter?",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "forecast"
+      ]
+    },
+    {
+      "id": "d05",
+      "prompt": "If things carry on like this, what will January and February look like?",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "forecast"
+      ]
+    },
+    {
+      "id": "d06",
+      "prompt": "What's selling and what isn't?",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "chart:product",
+        "table:slow_products"
+      ]
+    },
+    {
+      "id": "d07",
+      "prompt": "which products are just sitting on the shelf, and how are the best ones doing",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "chart:product",
+        "table:slow_products"
+      ]
+    },
+    {
+      "id": "d08",
+      "prompt": "Who are our best customers, and where are they?",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "chart:customer",
+        "chart:city"
+      ]
+    },
+    {
+      "id": "d09",
+      "prompt": "Where's my import, and what's in my draft?",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "imports",
+        "draft"
+      ]
+    },
+    {
+      "id": "d10",
+      "prompt": "Any big orders last month, and did revenue go up or down?",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "kpi:revenue",
+        "table:large_orders"
+      ]
+    },
+    {
+      "id": "d11",
+      "prompt": "How's this month going?",
+      "tool": "show_dashboard",
+      "widget": "dashboard",
+      "panels": [
+        "kpi:revenue"
+      ],
+      "note": "Empty in December 2026: the reply should say so, not invent figures."
+    },
+    {
+      "id": "d12",
+      "prompt": "Chart revenue by month this year.",
+      "tool": "get_sales_summary",
+      "widget": "sales-chart"
+    },
+    {
+      "id": "d13",
+      "prompt": "Who are our top 5 customers?",
+      "tool": "get_sales_summary",
+      "widget": "sales-chart"
+    },
+    {
+      "id": "d14",
+      "prompt": "Show Gulshan Mart's orders this quarter.",
+      "tool": "list_orders",
+      "widget": "orders-table"
+    },
+    {
+      "id": "d15",
+      "prompt": "Which orders in November included basmati rice?",
+      "tool": "list_orders",
+      "widget": "orders-table"
+    },
+    {
+      "id": "d16",
+      "prompt": "Take an order for Gulshan Mart: 10 basmati rice.",
+      "tool": "open_order_form",
+      "widget": "order-form",
+      "note": "Don't press Place order."
+    },
+    {
+      "id": "d17",
+      "prompt": "I need to put in an order but I'm not sure of the product names.",
+      "tool": "open_order_form",
+      "widget": "order-form",
+      "note": "Don't press Place order."
+    },
+    {
+      "id": "d18",
+      "prompt": "Prepare this year's sales report.",
+      "tool": "generate_sales_report",
+      "widget": "task-status",
+      "also_ok": [
+        "start_sales_report"
+      ],
+      "note": "Starts a report run; that's fine."
+    },
+    {
+      "id": "d19",
+      "prompt": "Can we give a customer a 10% discount?",
+      "tool": "search_sales_policy",
+      "widget": null,
+      "note": "A text answer. A widget here is a miss."
+    },
+    {
+      "id": "d20",
+      "prompt": "What's our average order value?",
+      "tool": "answer_business_question",
+      "widget": null,
+      "also_ok": [
+        "show_dashboard"
+      ],
+      "note": "One number needs no screen."
+    }
+  ]
+}

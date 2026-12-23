@@ -1,0 +1,120 @@
+/* The component library's styles. They use the host's theme through its CSS variables (see styles.css). */
+
+.panel-title {
+  margin: 16px 0 6px;
+  font-size: inherit;
+  font-weight: var(--sw-strong);
+}
+
+/* KpiCard */
+
+.kpi-value {
+  font-size: var(--font-heading-md-size, 20px);
+  font-weight: var(--sw-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* DataTable */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 4px 6px;
+  text-align: left;
+}
+
+/* After the rule above, so numbers stay right-aligned inside a table. */
+.data-table .num {
+  text-align: right;
+}
+
+.data-table thead th {
+  font-weight: var(--sw-strong);
+  border-bottom: var(--sw-line);
+}
+
+.data-table tfoot th,
+.data-table tfoot td {
+  border-top: var(--sw-line);
+  font-weight: var(--sw-strong);
+}
+
+/* Long pages scroll inside the widget, so a 50-row page doesn't push the chat away. */
+.scroll {
+  max-height: 420px;
+  overflow: auto;
+  border: var(--border-width-regular, 1px) solid var(--color-border-secondary, #8883);
+  border-radius: var(--border-radius-md, 8px);
+  margin-bottom: 8px;
+}
+
+.data-table-long th,
+.data-table-long td {
+  padding: 6px 10px;
+  border-bottom: var(--sw-line);
+}
+
+.data-table-long thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-background-secondary, Canvas);
+  white-space: nowrap;
+}
+
+.data-table-long tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Form */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form p {
+  margin: 0;
+}
+
+.form .primary {
+  align-self: flex-start;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+select,
+input {
+  font: inherit;
+  color: inherit;
+  padding: 6px 8px;
+  border-radius: var(--border-radius-sm, 6px);
+  border: var(--border-width-regular, 1px) solid var(--color-border-primary, #8886);
+  background: var(--color-background-primary, Field);
+  max-width: 100%;
+}
+
+/* Report */
+
+.report-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+}
+
+.report-title {
+  font-weight: var(--sw-strong);
+}
+
+.report-total {
+  margin-top: 12px;
+}

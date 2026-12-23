@@ -1,0 +1,19 @@
+/* Only what's particular to the sales chart; the rest is in shared/. */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.switch {
+  display: flex;
+  gap: 4px;
+}
+
+.error {
+  margin: 0 0 8px;
+}

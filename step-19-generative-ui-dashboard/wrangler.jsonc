@@ -1,0 +1,387 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Step 19: two environments, each with resources of its own.
+	//
+	//   dev         this top level. Only `npm run dev` and `npm test` use it, with
+	//               local copies of D1, KV, the queues, the Durable Object and the
+	//               Workflow, and the step-19-dev Neon branch through .env. It is
+	//               never deployed: its ids below are placeholders.
+	//   production  env.production: Worker learn-mcp-step-19 (the graded URL),
+	//               Neon branch step-19.
+	//
+	// There is no staging environment: the account's free plan has no room for two
+	// more Hyperdrive configs or another cron trigger while step 18 stays live.
+	//
+	// Bindings and vars are NOT inherited by an environment: each block below
+	// lists all of them again, with its own resources. test/environments.test.ts
+	// fails if the two ever share a resource, or if one is missing a binding.
+	//
+	// Deploy with `npm run deploy`. Secrets are never set in this file:
+	//   npx wrangler secret put BETTER_AUTH_SECRET --env production
+	//   npx wrangler secret put CONFIRMATION_KEY --env production
+	"name": "learn-mcp-step-19-dev",
+	"main": "src/index.ts",
+	// Step 16 lives in a second Cloudflare account (the first one reached the
+	// free plan's 10 Hyperdrive configs). Pinning the account makes every
+	// wrangler command for this step fail instead of acting on the wrong account.
+	"account_id": "ffba52a1521f13a210f3f072d4a8df22",
+	// The day this step was created, in UTC: Wrangler checks the date in UTC,
+	// so a date that is already "today" where you live can still be in the future.
+	// No nodejs_compat flag: Node.js compatibility is on by default for
+	// compatibility dates from 2026-08-04.
+	// The pinned Workers runtime (workerd, installed with wrangler and the Vitest
+	// plugin) must support this date, or the tests and `wrangler dev` refuse it.
+	"compatibility_date": "2026-12-22",
+	// Stops fetch() from this Worker reaching private or internal addresses.
+	// Sign-in makes the Worker fetch client metadata documents from URLs that
+	// requests name, so this is a second guard behind the host allowlist in
+	// src/auth/client-metadata-fetch.ts.
+	"compatibility_flags": [
+		"global_fetch_strictly_public"
+	],
+	// Bundle Zod from its CommonJS build. Better Auth loads some of its own
+	// modules with dynamic import(), which makes esbuild wrap Zod's ES modules
+	// in lazy initializers; the MCP SDK then calls z.lazy() at load time,
+	// before Zod is set up, and the Worker fails to start with "ZodLazy is not
+	// a constructor". The CommonJS build is set up the first time anything
+	// asks for it, so it's always ready. Both names point into one Zod install
+	// (CommonJS and ES builds of the same package), so there's still one copy.
+	// Wrangler matches these names exactly, so each needs its own entry.
+	// (Top level only: it applies to every environment.)
+	"alias": {
+		"zod": "./node_modules/zod/index.cjs",
+		"zod/v4": "./node_modules/zod/v4/index.cjs"
+	},
+	// Non-secret settings for dev. Each environment below has its own set.
+	"vars": {
+		// Where this Worker is reached; Better Auth builds its issuer and the /mcp
+		// resource URL from it. Each environment has its own, so a token issued
+		// in dev is never accepted by production.
+		"PUBLIC_URL": "http://localhost:8787",
+		// Step 18: what this environment's queues and Workflow are named after
+		// (src/imports/queue.ts, src/events/queue.ts, src/reports/runs.ts). The
+		// queue consumer tells its queues apart by these names.
+		"RESOURCE_PREFIX": "learn-mcp-step-19-dev",
+		// Single sign-on (TENANCY.md section 8). Who may register a company's
+		// SSO provider: your own email address(es), comma-separated, once
+		// marked verified in D1. Empty means nobody can.
+		"SSO_OPERATOR_EMAILS": "",
+		// The https origins of the company identity providers you've vetted,
+		// comma-separated, such as https://dev-123456.okta.com. Empty means none.
+		"SSO_TRUSTED_ISSUERS": "",
+		// Step 8: which embedder search uses (src/search/embed.ts). "workers-ai"
+		// is bge-m3 through the AI binding below. Only the tests use "test", the
+		// offline stand-in (vitest.config.ts sets it); never deploy with it.
+		"EMBEDDINGS": "workers-ai",
+		// Step 15: the hosts events may be sent to, comma-separated, exact names
+		// only. Empty means no webhooks at all. When a client's host is refused,
+		// the log line "events.callback_refused" names it: add it here only
+		// after checking that it really belongs to that client
+		// (src/events/callback-url.ts).
+		"EVENT_CALLBACK_HOSTS": ""
+	},
+	// Workers AI (step 8): runs the bge-m3 embeddings model next to the Worker,
+	// with no API key in the code. Always remote: `npm run dev` calls the real
+	// model on your account (it asks you to log in to Wrangler), and counts
+	// against the free allowance of 10,000 neurons a day. To work offline, set
+	// EMBEDDINGS=test in .dev.vars.
+	"ai": {
+		"binding": "AI"
+	},
+	// Neon Postgres, the business database, is reached only through Cloudflare
+	// Hyperdrive, which pools the connections (src/db/client.ts explains why).
+	// The Worker holds no connection string: Hyperdrive keeps it, with the
+	// password, in its config, one pair of configs per environment (below),
+	// all with query caching off: Hyperdrive caches by query text and
+	// parameters and can't see which company a transaction is set to, so a
+	// cached answer could reach another company (lesson 19.9).
+	//
+	// In dev these ids are never used: `npm run dev` connects straight to your
+	// step-19-dev branch, as stockroom_app, with the connection strings in
+	// CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE and
+	// CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE in .env.
+	// Those hold a password, so they never go in this file.
+	//
+	// From step 7 there is a second database: the enterprise tier's dedicated
+	// one (TENANCY.md), stockroom_enterprise on the same branch. Only bindings
+	// listed in src/tenant/databases.ts can be reached, and only the tenant
+	// router decides which one a company uses.
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "dev-local-only-hyperdrive-neon"
+		},
+		{
+			"binding": "HYPERDRIVE_ENTERPRISE",
+			"id": "dev-local-only-hyperdrive-enterprise"
+		}
+	],
+	// Workers KV: a cache of each company's settings (src/company/settings.ts),
+	// under org:<orgId>:settings. Neon stays the source of truth; KV only saves
+	// a database round trip. `wrangler dev` and the tests use a local copy.
+	"kv_namespaces": [
+		{
+			"binding": "CONFIG",
+			"id": "dev-local-only-kv-config"
+		}
+	],
+	// Cloudflare D1: Better Auth's database, used only for auth data (users,
+	// sessions, companies and their members, and the OAuth clients and tokens).
+	// Business data lives in Neon, never here. `wrangler dev` uses a local copy;
+	// apply the migrations to it with:
+	//   npx wrangler d1 migrations apply AUTH_DB --local
+	// migrations_dir is where `wrangler d1 migrations apply` reads the SQL files.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-19-dev-auth",
+			"database_id": "dev-local-only-d1-auth",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Durable Objects (step 11): one UserState object per person per company,
+	// for small state that must be strongly consistent (a draft order, a rate
+	// limit). Tools reach it only through src/state/user-state-stub.ts, which
+	// names it org:<orgId>:user:<userId> from the verified tenant context.
+	// Each environment is its own Worker, so each has its own objects and storage.
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "USER_STATE",
+				"class_name": "UserState"
+			}
+		]
+	},
+	// Declares the UserState class and its SQLite storage (the only kind the
+	// Free plan allows). This is the declarative replacement for the older
+	// "migrations" array (tag v1, new_sqlite_classes): Wrangler works out the
+	// migration from it. The two can't be mixed, and a Worker deployed with
+	// "exports" can't go back to "migrations". Repeated in each environment.
+	"exports": {
+		"UserState": {
+			"type": "durable-object",
+			"storage": "sqlite"
+		}
+	},
+	// Cloudflare Queues (step 12): background bulk order imports, and (step 15)
+	// events. Every name starts with RESOURCE_PREFIX: a queue has one consumer,
+	// so two environments (or two steps) sharing a name would take each other's
+	// messages. In dev these are local queues.
+	"queues": {
+		"producers": [
+			// bulk_import_orders sends rows with env.ORDER_IMPORTS.send() and
+			// sendBatch(), then answers the user straight away.
+			{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-19-dev-order-imports" },
+			// Events to publish and deliver (src/events/).
+			{ "binding": "SALES_EVENTS", "queue": "learn-mcp-step-19-dev-events" }
+		],
+		// This same Worker's queue() handler processes all four queues.
+		"consumers": [
+			{
+				"queue": "learn-mcp-step-19-dev-order-imports",
+				// Up to 10 messages (each up to 50 CSV rows, so up to 500 rows) per
+				// call: fewer invocations and database round trips, and still far
+				// inside the 30-second CPU limit. Default 10, maximum 100.
+				"max_batch_size": 10,
+				// Deliver a partial batch after 5 seconds, so a small import
+				// doesn't wait for 10 messages that will never come. Default 5.
+				"max_batch_timeout": 5,
+				// Try a failing message 3 more times (default 3). Only transient
+				// errors (Neon or D1 unreachable, a timeout) are retried; a bad row
+				// is recorded as failed and acknowledged instead.
+				"max_retries": 3,
+				// Wait 30 seconds before redelivering a retried message, so a brief
+				// Neon outage has time to clear. The consumer can ask for longer on
+				// later attempts with msg.retry({ delaySeconds }).
+				"retry_delay": 30,
+				// At most 2 consumer invocations at once. Orders for one company are
+				// numbered under a per-company lock, so more would mostly wait on
+				// each other while holding Neon connections.
+				"max_concurrency": 2,
+				// After the retries run out, a message moves here instead of being
+				// deleted, so its rows can still be reported as failed.
+				"dead_letter_queue": "learn-mcp-step-19-dev-order-imports-dlq"
+			},
+			{
+				// The dead-letter queue's own consumer marks every row of each
+				// message that has no result yet as failed, with a reason, so the
+				// import finishes instead of waiting forever.
+				"queue": "learn-mcp-step-19-dev-order-imports-dlq",
+				"max_batch_size": 10,
+				"max_batch_timeout": 5,
+				// Recording a failure is a single small write; if even that keeps
+				// failing, there is nowhere further to send it.
+				"max_retries": 3,
+				"retry_delay": 30,
+				"max_concurrency": 1
+			},
+			{
+				"queue": "learn-mcp-step-19-dev-events",
+				// Handled side by side, so a few at a time: each delivery can wait
+				// 10 seconds for someone else's server, and a Worker has only six
+				// connections open at once.
+				"max_batch_size": 5,
+				// An event is worth telling soon. Default 5.
+				"max_batch_timeout": 1,
+				// With the consumer's delays (30 seconds, then 60, 120 and 240) the
+				// last try is about 8 minutes after the first.
+				"max_retries": 4,
+				"max_concurrency": 5,
+				"dead_letter_queue": "learn-mcp-step-19-dev-events-dlq"
+			},
+			{
+				// Gives up on deliveries that ran out of retries, so the
+				// subscriber's place can move on.
+				"queue": "learn-mcp-step-19-dev-events-dlq",
+				"max_batch_size": 5,
+				"max_batch_timeout": 5,
+				"max_retries": 3,
+				"retry_delay": 30,
+				"max_concurrency": 1
+			}
+		]
+	},
+	// Step 16: rate limits that need no Durable Object (Cloudflare's rate
+	// limiting binding). Counted per Cloudflare location and eventually
+	// consistent, so they stop floods rather than count exactly; the exact
+	// per-person write limit stays in UserState (step 11). namespace_id is a
+	// number of your choosing, unique in your account, so each environment has
+	// its own (dev 1901 to 1903, production 1921 to 1923).
+	//   MCP_RATE_LIMIT:    every /mcp request, per person per company.
+	//   SEARCH_RATE_LIMIT: search_sales_policy and find_products, per person
+	//                      per company: each embeds the question on Workers AI.
+	//   AUTH_RATE_LIMIT:   sign-in, sign-up, client registration and token
+	//                      requests, per IP address (no person is known yet).
+	"ratelimits": [
+		{ "name": "MCP_RATE_LIMIT", "namespace_id": "1901", "simple": { "limit": 120, "period": 60 } },
+		{ "name": "SEARCH_RATE_LIMIT", "namespace_id": "1902", "simple": { "limit": 30, "period": 60 } },
+		{ "name": "AUTH_RATE_LIMIT", "namespace_id": "1903", "simple": { "limit": 20, "period": 60 } }
+	],
+	// Step 15: every hour (at minute 23, UTC) the Worker's scheduled() handler
+	// looks for events that were saved but never published (src/events/sweep.ts).
+	// Repeated in each environment, so each one sweeps only its own database.
+	"triggers": {
+		"crons": [
+			"23 * * * *"
+		]
+	},
+	// Cloudflare Workflows (step 13): generate_sales_report, one long job done as
+	// saved steps (src/reports/workflow.ts). There's nothing to create by hand:
+	// `wrangler deploy` registers it. A Workflow's name belongs to the whole
+	// account, so each environment (and each step) needs its own, or one would
+	// take the other's over. The name starts with RESOURCE_PREFIX.
+	"workflows": [
+		{
+			"name": "learn-mcp-step-19-dev-generate-sales-report",
+			"binding": "SALES_REPORTS",
+			"class_name": "GenerateSalesReportWorkflow"
+		}
+	],
+	// Each deployed environment is served on its workers.dev address
+	// (PUBLIC_URL), and nowhere else: no custom domain (it stays on
+	// workers.dev). Preview URLs would give each uploaded
+	// version its own public address, where sign-in can't work anyway (the
+	// OAuth issuer and the /mcp resource are fixed to PUBLIC_URL), so they're off.
+	"workers_dev": true,
+	"preview_urls": false,
+	// Step 17: Workers Logs and traces (OBSERVABILITY.md says where to look).
+	// Logs: every console line, including one structured "tool.call" line per
+	// tool call (src/observability/tool-log.ts), plus one invocation log per
+	// request, kept and searchable in the dashboard.
+	// Traces: Cloudflare's own spans (fetch, KV, D1, Durable Objects, queues)
+	// and ours (src/observability/spans.ts) around database transactions, queue
+	// sends and batches, Workflow calls and steps, and each tool call.
+	// Sampling is 1 (everything) because this server is small; lower
+	// head_sampling_rate when traffic grows (each is a fraction from 0 to 1).
+	// Query strings are dropped from logged and traced URLs: the OAuth redirects
+	// carry authorization codes and state in them.
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": true,
+			"head_sampling_rate": 1
+		},
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 1
+		}
+	},
+	"env": {
+		// ------------------------------------------------------------------
+		// Production: learn-mcp-step-19, the URL clients and graders use.
+		// Deployed by hand from your computer (RELEASE-CHECKLIST.md).
+		// Create its resources once (the ids they print go below):
+		//   npx wrangler d1 create learn-mcp-step-19-auth
+		//   npx wrangler kv namespace create learn-mcp-step-19-config
+		//   npx wrangler hyperdrive create learn-mcp-step-19-neon --caching-disabled \
+		//     --connection-string="postgres://stockroom_app:PASSWORD@HOST/neondb?sslmode=require"
+		//   npx wrangler hyperdrive create learn-mcp-step-19-enterprise --caching-disabled \
+		//     --connection-string="postgres://stockroom_app:PASSWORD@HOST/stockroom_enterprise?sslmode=require"
+		//   npx wrangler queues create learn-mcp-step-19-order-imports
+		//   npx wrangler queues create learn-mcp-step-19-order-imports-dlq
+		//   npx wrangler queues create learn-mcp-step-19-events
+		//   npx wrangler queues create learn-mcp-step-19-events-dlq
+		// (HOST and PASSWORD: the step-19 branch's direct host, no "-pooler",
+		// and its own stockroom_app password.)
+		// ------------------------------------------------------------------
+		"production": {
+			// Set explicitly: without it, Wrangler would name this Worker
+			// learn-mcp-step-19-dev-production.
+			"name": "learn-mcp-step-19",
+			"vars": {
+				"PUBLIC_URL": "https://learn-mcp-step-19.anastoufiq-c.workers.dev",
+				"RESOURCE_PREFIX": "learn-mcp-step-19",
+				"SSO_OPERATOR_EMAILS": "",
+				"SSO_TRUSTED_ISSUERS": "",
+				"EMBEDDINGS": "workers-ai",
+				"EVENT_CALLBACK_HOSTS": ""
+			},
+			"ai": { "binding": "AI" },
+			"hyperdrive": [
+				{ "binding": "HYPERDRIVE", "id": "e673ff93619c4b38a957539ad2a694e4" },
+				{ "binding": "HYPERDRIVE_ENTERPRISE", "id": "a4cfa1dd380b4b5ea478001c87cd8c61" }
+			],
+			"kv_namespaces": [
+				{ "binding": "CONFIG", "id": "eb73f76bdf38495aadaef22902c6a0a6" }
+			],
+			"d1_databases": [
+				{
+					"binding": "AUTH_DB",
+					"database_name": "learn-mcp-step-19-auth",
+					"database_id": "de3654e0-d9f9-493a-bf31-729bc8083ca7",
+					"migrations_dir": "migrations"
+				}
+			],
+			"durable_objects": {
+				"bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+			},
+			"exports": {
+				"UserState": { "type": "durable-object", "storage": "sqlite" }
+			},
+			"queues": {
+				"producers": [
+					{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-19-order-imports" },
+					{ "binding": "SALES_EVENTS", "queue": "learn-mcp-step-19-events" }
+				],
+				// Same settings as dev (the comments there say why).
+				"consumers": [
+					{ "queue": "learn-mcp-step-19-order-imports", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 30, "max_concurrency": 2, "dead_letter_queue": "learn-mcp-step-19-order-imports-dlq" },
+					{ "queue": "learn-mcp-step-19-order-imports-dlq", "max_batch_size": 10, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 30, "max_concurrency": 1 },
+					{ "queue": "learn-mcp-step-19-events", "max_batch_size": 5, "max_batch_timeout": 1, "max_retries": 4, "max_concurrency": 5, "dead_letter_queue": "learn-mcp-step-19-events-dlq" },
+					{ "queue": "learn-mcp-step-19-events-dlq", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3, "retry_delay": 30, "max_concurrency": 1 }
+				]
+			},
+			"ratelimits": [
+				{ "name": "MCP_RATE_LIMIT", "namespace_id": "1921", "simple": { "limit": 120, "period": 60 } },
+				{ "name": "SEARCH_RATE_LIMIT", "namespace_id": "1922", "simple": { "limit": 30, "period": 60 } },
+				{ "name": "AUTH_RATE_LIMIT", "namespace_id": "1923", "simple": { "limit": 20, "period": 60 } }
+			],
+			"triggers": { "crons": ["23 * * * *"] },
+			"workflows": [
+				{ "name": "learn-mcp-step-19-generate-sales-report", "binding": "SALES_REPORTS", "class_name": "GenerateSalesReportWorkflow" }
+			]
+		}
+	}
+}

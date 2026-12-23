@@ -1,0 +1,21 @@
+/* Only what's particular to the dashboard; the rest is in shared/. */
+
+.range {
+  margin: 0 0 6px;
+}
+
+.periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0 16px;
+}
+
+.error {
+  margin: 8px 0 0;
+}

@@ -1,0 +1,39 @@
+/* Only what's particular to the order form; the rest is in shared/. */
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lines select {
+  width: 100%;
+}
+
+.lines input {
+  width: 6.5em;
+  text-align: right;
+}
+
+.remove {
+  padding: 2px 8px;
+}
+
+.actions {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.estimate {
+  text-align: right;
+}
+
+.placed {
+  margin: 0;
+}
+
+.error {
+  margin: 0;
+}

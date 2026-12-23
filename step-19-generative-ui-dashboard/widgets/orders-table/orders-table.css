@@ -1,0 +1,16 @@
+/* Only what's particular to the orders table; the rest is in shared/. */
+
+.summary {
+  margin: 0 0 8px;
+}
+
+.error {
+  margin: 0 0 8px;
+}
+
+/* On a narrow screen (a phone), drop the city to keep the money visible. */
+@media (max-width: 480px) {
+  .city {
+    display: none;
+  }
+}
