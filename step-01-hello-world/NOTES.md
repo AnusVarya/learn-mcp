@@ -58,3 +58,9 @@ The Worker is `learn-mcp-step-01`. The MCP URL is the printed `workers.dev` addr
 - **"Missing Host header" in tests:** `createMcpHandler` checks the `Host` header, so the test's fetch helper sets it.
 - **TLS handshake failure right after the first deploy:** the new `workers.dev` subdomain needed a few minutes for its HTTPS certificate.
 - **`@cloudflare/vitest-pool-workers` is deprecated:** use `@cloudflare/vitest-plugin` instead (same API). The old package's last release brings an older runtime that can't run this step's compatibility date.
+
+## Reflection
+
+- **What I learned:** a remote MCP server is just a Worker at a `/mcp` URL, and it stays safe for many users at once because `createMcpHandler` builds a fresh `McpServer` for every request instead of sharing one.
+- **What was hard:** the local tools kept failing before my code even ran (the `write EOF` error from a missing Visual C++ runtime, a compatibility date that was "in the future" in UTC, and a renamed Vitest package); I got past each one by reading the exact error, finding its cause and fixing that one thing.
+- **What I will learn next on my own:** how the 2026-07-28 MCP spec works without sessions, by reading the raw `tools/call` requests and responses in the MCP Inspector.
