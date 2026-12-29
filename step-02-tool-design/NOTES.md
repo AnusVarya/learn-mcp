@@ -25,3 +25,9 @@ Both tools store a note in Workers KV. The bad one is in `src/examples/bad-save-
 6. **Failures don't make duplicates.** If a write fails, `create_note` says the note may already exist and to check before retrying. A model retrying `save` after a raw exception may save the same note twice.
 
 The good version is more code, but every extra line is information the model uses to pick the tool, fill it in, or recover when something goes wrong.
+
+## Reflection
+
+- **What I learned:** q k worker stateless he issi liye notes kv main jaate he taake jab naya mcp server create hoto data same rahe
+- **What was hard:** main tool description or schema main confuse ho gaya phir mene research ki k description sirf us tool ki information he jabke schema input ya output ki qisam he
+- **What I will learn next on my own:** main apni firm k liye issi tarah tools configure karonga jo mere client ki monthtly sales or puchase bataye ga
