@@ -18,3 +18,4 @@ CONFIRMATION_KEY=replace-with-at-least-32-random-bytes-base64url
 #   npx wrangler secret put STRIPE_WEBHOOK_SECRET --env production
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
+
