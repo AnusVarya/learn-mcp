@@ -1,0 +1,11 @@
+.reorder .form { display: flex; flex-direction: column; gap: 10px; }
+.reorder .field { display: flex; flex-direction: column; gap: 4px; }
+.reorder select, .reorder input { font: inherit; color: inherit; background: var(--color-background-primary, Canvas); border: var(--sw-line); border-radius: var(--border-radius-md, 8px); padding: 5px 6px; }
+.reorder .lines select { width: 100%; min-width: 0; }
+.reorder .lines table { width: 100%; }
+.reorder .lines input { width: 5.5em; text-align: right; }
+.reorder .stock-now { display: block; margin-top: 2px; }
+.reorder .actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.reorder .actions .kpi { text-align: right; }
+/* In a narrow chat the product's name needs the room; the total is still below. */
+@media (max-width: 480px) { .reorder .lines .wide { display: none; } .reorder .lines input { width: 4em; } }

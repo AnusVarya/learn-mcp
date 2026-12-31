@@ -1,0 +1,3496 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the contract the model reads > lists exactly these tools, with these descriptions, annotations, scopes and schemas 1`] = `
+[
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Approve a purchase order",
+    },
+    "description": "Approves a draft purchase order. Managers only. A manager may approve their own order, and that is recorded. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "po_number": {
+          "description": "The purchase order's number.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+      },
+      "required": [
+        "po_number",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "approve_purchase_order",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "approved_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "cancel_reason": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "created_at": {
+          "type": "string",
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "expected_date": {
+          "type": "string",
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+              },
+              "quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "received": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "sku": {
+                "type": "string",
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "sku",
+              "name",
+              "quantity",
+              "received",
+              "unit_cost",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "overdue": {
+          "description": "Past its expected date (in the company's time zone) and not all received.",
+          "type": "boolean",
+        },
+        "po_number": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "self_approved": {
+          "description": "True when the person who made the order also approved it.",
+          "type": "boolean",
+        },
+        "sent_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "status": {
+          "description": "draft means waiting for a manager's approval.",
+          "enum": [
+            "draft",
+            "approved",
+            "sent",
+            "partly_received",
+            "received",
+            "cancelled",
+          ],
+          "type": "string",
+        },
+        "supplier": {
+          "type": "string",
+        },
+        "total": {
+          "description": "In the company's currency.",
+          "type": "number",
+        },
+      },
+      "required": [
+        "po_number",
+        "supplier",
+        "status",
+        "expected_date",
+        "overdue",
+        "total",
+        "currency",
+        "notes",
+        "cancel_reason",
+        "self_approved",
+        "created_at",
+        "approved_at",
+        "sent_at",
+        "lines",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Approve a purchase order",
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Cancel a purchase order",
+    },
+    "description": "Cancels a purchase order that has had no delivery. Managers only. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "po_number": {
+          "description": "The purchase order's number.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "reason": {
+          "description": "Why it is cancelled.",
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+      },
+      "required": [
+        "po_number",
+        "reason",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "cancel_purchase_order",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "approved_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "cancel_reason": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "created_at": {
+          "type": "string",
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "expected_date": {
+          "type": "string",
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+              },
+              "quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "received": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "sku": {
+                "type": "string",
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "sku",
+              "name",
+              "quantity",
+              "received",
+              "unit_cost",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "overdue": {
+          "description": "Past its expected date (in the company's time zone) and not all received.",
+          "type": "boolean",
+        },
+        "po_number": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "self_approved": {
+          "description": "True when the person who made the order also approved it.",
+          "type": "boolean",
+        },
+        "sent_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "status": {
+          "description": "draft means waiting for a manager's approval.",
+          "enum": [
+            "draft",
+            "approved",
+            "sent",
+            "partly_received",
+            "received",
+            "cancelled",
+          ],
+          "type": "string",
+        },
+        "supplier": {
+          "type": "string",
+        },
+        "total": {
+          "description": "In the company's currency.",
+          "type": "number",
+        },
+      },
+      "required": [
+        "po_number",
+        "supplier",
+        "status",
+        "expected_date",
+        "overdue",
+        "total",
+        "currency",
+        "notes",
+        "cancel_reason",
+        "self_approved",
+        "created_at",
+        "approved_at",
+        "sent_at",
+        "lines",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Cancel a purchase order",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Create a product",
+    },
+    "description": "Adds a new product to the catalog. Managers only. Stock starts at 0; use record_stock_count to set it.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "description": "Its category. A new name creates the category.",
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string",
+        },
+        "name": {
+          "description": "The product's name.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+        "reorder_point": {
+          "description": "Stock at or below this is low.",
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "reorder_quantity": {
+          "description": "How much to usually order.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "sku": {
+          "description": "A new SKU, unique in the company, such as OIL-5L.",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+          "type": "string",
+        },
+        "unit": {
+          "description": "What one unit of stock is, such as bottle, bag or carton.",
+          "maxLength": 20,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+        "name",
+        "category",
+        "unit",
+        "reorder_point",
+        "reorder_quantity",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "create_product",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "archived": {
+          "type": "boolean",
+        },
+        "category": {
+          "type": "string",
+        },
+        "low": {
+          "description": "True when stock on hand is at or below the reorder point.",
+          "type": "boolean",
+        },
+        "name": {
+          "type": "string",
+        },
+        "on_hand": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "on_order": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "reorder_point": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "reorder_quantity": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "sku": {
+          "type": "string",
+        },
+        "suppliers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "min_order_quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "preferred": {
+                "type": "boolean",
+              },
+              "supplier": {
+                "type": "string",
+              },
+              "supplier_sku": {
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "supplier",
+              "supplier_sku",
+              "unit_cost",
+              "min_order_quantity",
+              "preferred",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "unit": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+        "name",
+        "category",
+        "unit",
+        "reorder_point",
+        "reorder_quantity",
+        "archived",
+        "on_hand",
+        "on_order",
+        "low",
+        "suppliers",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Create a product",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Create a purchase order",
+    },
+    "description": "Makes a draft purchase order directly, priced from the supplier's prices. When the user wants to order or restock, prefer open_reorder_form so they check it first; use this when they have confirmed the supplier and quantities in the chat or can't use a form. It waits for a manager's approval; nothing is sent to the supplier.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "expected_date": {
+          "description": "YYYY-MM-DD. Default: today plus the supplier's lead time.",
+          "format": "date",
+          "maxLength": 10,
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "type": "string",
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "quantity": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer",
+              },
+              "sku": {
+                "description": "The product's SKU, such as OIL-5L. find_products gives it.",
+                "maxLength": 40,
+                "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+                "type": "string",
+              },
+            },
+            "required": [
+              "sku",
+              "quantity",
+            ],
+            "type": "object",
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "type": "array",
+        },
+        "notes": {
+          "maxLength": 1000,
+          "type": "string",
+        },
+        "request_key": {
+          "description": "A new random value for each new action, such as a UUID. Send the same one again only to retry the same action.",
+          "maxLength": 64,
+          "minLength": 8,
+          "type": "string",
+        },
+        "supplier": {
+          "description": "The supplier's exact name. list_suppliers gives it.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "supplier",
+        "lines",
+        "request_key",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "create_purchase_order",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "already_created": {
+          "type": "boolean",
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "cancel_reason": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "created_at": {
+          "type": "string",
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "expected_date": {
+          "type": "string",
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+              },
+              "quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "received": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "sku": {
+                "type": "string",
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "sku",
+              "name",
+              "quantity",
+              "received",
+              "unit_cost",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "overdue": {
+          "description": "Past its expected date (in the company's time zone) and not all received.",
+          "type": "boolean",
+        },
+        "po_number": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "self_approved": {
+          "description": "True when the person who made the order also approved it.",
+          "type": "boolean",
+        },
+        "sent_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "status": {
+          "description": "draft means waiting for a manager's approval.",
+          "enum": [
+            "draft",
+            "approved",
+            "sent",
+            "partly_received",
+            "received",
+            "cancelled",
+          ],
+          "type": "string",
+        },
+        "supplier": {
+          "type": "string",
+        },
+        "total": {
+          "description": "In the company's currency.",
+          "type": "number",
+        },
+      },
+      "required": [
+        "po_number",
+        "supplier",
+        "status",
+        "expected_date",
+        "overdue",
+        "total",
+        "currency",
+        "notes",
+        "cancel_reason",
+        "self_approved",
+        "created_at",
+        "approved_at",
+        "sent_at",
+        "lines",
+        "already_created",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:write",
+    "title": "Create a purchase order",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Create a supplier",
+    },
+    "description": "Adds a supplier. Managers only. Then add its prices with set_supplier_price.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "description": "Where orders are sent.",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+          "type": "string",
+        },
+        "lead_time_days": {
+          "description": "Days from ordering to delivery.",
+          "maximum": 365,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "name": {
+          "description": "The supplier's name, unique in the company.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+        "notes": {
+          "maxLength": 1000,
+          "type": "string",
+        },
+        "payment_terms": {
+          "description": "Such as 'Net 30'.",
+          "maxLength": 200,
+          "type": "string",
+        },
+        "phone": {
+          "maxLength": 40,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+        "lead_time_days",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "create_supplier",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "lead_time_days": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "name": {
+          "type": "string",
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "payment_terms": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "products": {
+          "description": "How many products this supplier has a price for.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "lead_time_days",
+        "payment_terms",
+        "notes",
+        "products",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Create a supplier",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Find products",
+    },
+    "description": "Finds products by name, SKU or category, as a text list. Use it to look up a SKU. To show the user stock quantities as a table, use get_stock_levels.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string",
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "maxLength": 120,
+          "type": "string",
+        },
+        "include_archived": {
+          "default": false,
+          "type": "boolean",
+        },
+        "limit": {
+          "default": 20,
+          "description": "How many to return.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "query": {
+          "description": "Part of a SKU or name.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "find_products",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "next_cursor": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "products": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "archived": {
+                "type": "boolean",
+              },
+              "category": {
+                "type": "string",
+              },
+              "low": {
+                "description": "True when stock on hand is at or below the reorder point.",
+                "type": "boolean",
+              },
+              "name": {
+                "type": "string",
+              },
+              "on_hand": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "on_order": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "reorder_point": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "reorder_quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "sku": {
+                "type": "string",
+              },
+              "unit": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "sku",
+              "name",
+              "category",
+              "unit",
+              "reorder_point",
+              "reorder_quantity",
+              "archived",
+              "on_hand",
+              "on_order",
+              "low",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "products",
+        "next_cursor",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "Find products",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Get company settings",
+    },
+    "description": "Reads this company's settings: its currency and time zone. Use it before talking about money or dates in the company's own terms, or when the user asks. Any member may read them.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "get_company_settings",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "description": "ISO 4217 currency code, such as PKR or USD.",
+          "pattern": "^[A-Z]{3}$",
+          "type": "string",
+        },
+        "time_zone": {
+          "description": "IANA time zone, such as Asia/Karachi.",
+          "type": "string",
+        },
+        "updated_at": {
+          "description": "When they were last changed (ISO 8601).",
+          "type": "string",
+        },
+      },
+      "required": [
+        "currency",
+        "time_zone",
+        "updated_at",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "Get company settings",
+  },
+  {
+    "annotations": {
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Show plan and usage",
+    },
+    "description": "Shows the user's company's plan, how many of this month's units it has used, when the count starts again and what the other plans offer, on a small card. Use it when the user asks about their plan, limits or usage, and after they pay, to see whether the plan has changed. It costs no units and changes nothing. It isn't about stock or orders. To upgrade, use upgrade_plan.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "meta": {
+      "ui": {
+        "resourceUri": "ui://stockroom/plan-usage.html",
+      },
+      "ui/resourceUri": "ui://stockroom/plan-usage.html",
+    },
+    "name": "get_my_plan",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "can_upgrade": {
+          "description": "true when this user is a company admin, who alone can change the plan.",
+          "type": "boolean",
+        },
+        "monthly_units": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "plan": {
+          "enum": [
+            "free",
+            "team",
+            "business",
+          ],
+          "type": "string",
+        },
+        "plan_name": {
+          "type": "string",
+        },
+        "plans": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "monthly_units": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "monthly_usd": {
+                "type": "number",
+              },
+              "name": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "name",
+              "monthly_usd",
+              "monthly_units",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "remaining_units": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "resets_on": {
+          "description": "The date (UTC) the count starts again.",
+          "type": "string",
+        },
+        "subscription_status": {
+          "type": "string",
+        },
+        "upgrade_url": {
+          "type": "string",
+        },
+        "used_units": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "plan",
+        "plan_name",
+        "subscription_status",
+        "monthly_units",
+        "used_units",
+        "remaining_units",
+        "resets_on",
+        "can_upgrade",
+        "upgrade_url",
+        "plans",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "Show plan and usage",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Get a product",
+    },
+    "description": "One product by SKU: its stock, reorder levels, and which suppliers sell it at what price.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "sku": {
+          "description": "The product's SKU, such as OIL-5L. find_products gives it.",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "get_product",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "archived": {
+          "type": "boolean",
+        },
+        "category": {
+          "type": "string",
+        },
+        "low": {
+          "description": "True when stock on hand is at or below the reorder point.",
+          "type": "boolean",
+        },
+        "name": {
+          "type": "string",
+        },
+        "on_hand": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "on_order": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "reorder_point": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "reorder_quantity": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "sku": {
+          "type": "string",
+        },
+        "suppliers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "min_order_quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "preferred": {
+                "type": "boolean",
+              },
+              "supplier": {
+                "type": "string",
+              },
+              "supplier_sku": {
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "supplier",
+              "supplier_sku",
+              "unit_cost",
+              "min_order_quantity",
+              "preferred",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "unit": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+        "name",
+        "category",
+        "unit",
+        "reorder_point",
+        "reorder_quantity",
+        "archived",
+        "on_hand",
+        "on_order",
+        "low",
+        "suppliers",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "Get a product",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Get a purchase order",
+    },
+    "description": "A card for one purchase order by number: status, dates, lines and how much of each has arrived. Use it for 'where is PO 14?', 'show me order 3' or before acting on an order. If the user doesn't know the number, use list_purchase_orders first; for all late or waiting orders at once, show_inventory_dashboard.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "po_number": {
+          "description": "The purchase order's number.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "po_number",
+      ],
+      "type": "object",
+    },
+    "meta": {
+      "ui": {
+        "resourceUri": "ui://stockroom/purchase-order.html",
+      },
+      "ui/resourceUri": "ui://stockroom/purchase-order.html",
+    },
+    "name": "get_purchase_order",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "approved_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "cancel_reason": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "created_at": {
+          "type": "string",
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "expected_date": {
+          "type": "string",
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+              },
+              "quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "received": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "sku": {
+                "type": "string",
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "sku",
+              "name",
+              "quantity",
+              "received",
+              "unit_cost",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "overdue": {
+          "description": "Past its expected date (in the company's time zone) and not all received.",
+          "type": "boolean",
+        },
+        "po_number": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "self_approved": {
+          "description": "True when the person who made the order also approved it.",
+          "type": "boolean",
+        },
+        "sent_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "status": {
+          "description": "draft means waiting for a manager's approval.",
+          "enum": [
+            "draft",
+            "approved",
+            "sent",
+            "partly_received",
+            "received",
+            "cancelled",
+          ],
+          "type": "string",
+        },
+        "supplier": {
+          "type": "string",
+        },
+        "total": {
+          "description": "In the company's currency.",
+          "type": "number",
+        },
+        "viewer_can_manage": {
+          "description": "True when this user is a manager, who may approve it.",
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "po_number",
+        "supplier",
+        "status",
+        "expected_date",
+        "overdue",
+        "total",
+        "currency",
+        "notes",
+        "cancel_reason",
+        "self_approved",
+        "created_at",
+        "approved_at",
+        "sent_at",
+        "lines",
+        "viewer_can_manage",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "Get a purchase order",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Get stock levels",
+    },
+    "description": "A table of stock on hand and on order for this company's products. Use it for questions about quantities: 'what's running low?' or 'what should we reorder?' (set low_only), 'how much rice have we got?', 'show me the stock'. A product is low when stock on hand is at or below its reorder point. For an overview that includes orders and value, use show_inventory_dashboard; to actually order, open_reorder_form; for one product's suppliers and prices, get_product.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string",
+        },
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "maxLength": 120,
+          "type": "string",
+        },
+        "limit": {
+          "default": 20,
+          "description": "How many to return.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "low_only": {
+          "default": false,
+          "type": "boolean",
+        },
+      },
+      "type": "object",
+    },
+    "meta": {
+      "ui": {
+        "resourceUri": "ui://stockroom/stock-table.html",
+      },
+      "ui/resourceUri": "ui://stockroom/stock-table.html",
+    },
+    "name": "get_stock_levels",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "next_cursor": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "products": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "archived": {
+                "type": "boolean",
+              },
+              "category": {
+                "type": "string",
+              },
+              "low": {
+                "description": "True when stock on hand is at or below the reorder point.",
+                "type": "boolean",
+              },
+              "name": {
+                "type": "string",
+              },
+              "on_hand": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "on_order": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "reorder_point": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "reorder_quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "sku": {
+                "type": "string",
+              },
+              "unit": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "sku",
+              "name",
+              "category",
+              "unit",
+              "reorder_point",
+              "reorder_quantity",
+              "archived",
+              "on_hand",
+              "on_order",
+              "low",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "products",
+        "next_cursor",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "Get stock levels",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Invite a member",
+    },
+    "description": "Invites someone to this company by email, as a member or an admin, and returns a link for them to accept. Only company admins may use it; members get a permission error. This server sends no email, so give the link to the user to pass on. The person must sign in with that same email address, and it must be verified, before they can accept. Asking again for someone already invited returns the same link. Inviting an admin needs confirmation. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "email": {
+          "description": "The email address of the person to invite.",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+          "type": "string",
+        },
+        "role": {
+          "default": "member",
+          "description": "Their role once they join: member (the default) or admin.",
+          "enum": [
+            "member",
+            "admin",
+          ],
+          "type": "string",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+      },
+      "required": [
+        "email",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "invite_member",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "expiresAt": {
+          "description": "When the link stops working (ISO 8601).",
+          "type": "string",
+        },
+        "link": {
+          "description": "The link the person opens to accept. Share it with them: this server sends no email.",
+          "type": "string",
+        },
+        "role": {
+          "enum": [
+            "member",
+            "admin",
+          ],
+          "type": "string",
+        },
+        "status": {
+          "enum": [
+            "invited",
+            "already_invited",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "status",
+        "link",
+        "role",
+        "expiresAt",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Invite a member",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "List company members",
+    },
+    "description": "Lists the people in the user's company with each person's name, email, role (admin or member) and join date. Only company admins may use it; for anyone else it returns a permission error, so don't call it again for the same user. Use it when an admin asks who is in their team or company.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "list_company_members",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "members": {
+          "description": "The company's members, by name.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "description": "The email address they sign in with.",
+                "type": "string",
+              },
+              "joinedAt": {
+                "description": "When they joined the company, as an ISO 8601 timestamp.",
+                "type": "string",
+              },
+              "name": {
+                "description": "The person's name.",
+                "type": "string",
+              },
+              "role": {
+                "description": "Their role in the company: admin or member.",
+                "enum": [
+                  "admin",
+                  "member",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "name",
+              "email",
+              "role",
+              "joinedAt",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "truncated": {
+          "description": "True when the company has more than 100 members and only the first 100 are listed.",
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "members",
+        "truncated",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "List company members",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "List my companies",
+    },
+    "description": "Lists the companies the user belongs to, with their role in each, and marks the one this connection works in. Use it when the user asks which companies they can use or wants data from another company. It can't switch companies: tell the user to reconnect and choose the other company, as the result explains.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "list_my_companies",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "companies": {
+          "description": "Every company the user belongs to, by name.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "current": {
+                "description": "True for the company this connection works in.",
+                "type": "boolean",
+              },
+              "name": {
+                "type": "string",
+              },
+              "role": {
+                "description": "The user's role in that company.",
+                "enum": [
+                  "admin",
+                  "member",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "name",
+              "role",
+              "current",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "howToSwitch": {
+          "description": "What the user must do to work in another company.",
+          "type": "string",
+        },
+      },
+      "required": [
+        "companies",
+        "howToSwitch",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "List my companies",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "List purchase orders",
+    },
+    "description": "Lists purchase orders, newest first, filtered by status, supplier or overdue. Use it to find an order's number. For one order, get_purchase_order shows it; for what needs attention overall, show_inventory_dashboard.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "limit": {
+          "default": 20,
+          "description": "How many to return.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "overdue_only": {
+          "default": false,
+          "type": "boolean",
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "approved",
+            "sent",
+            "partly_received",
+            "received",
+            "cancelled",
+          ],
+          "type": "string",
+        },
+        "supplier": {
+          "description": "The supplier's exact name. list_suppliers gives it.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "list_purchase_orders",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": -9007199254740991,
+              "type": "integer",
+            },
+            {
+              "type": "null",
+            },
+          ],
+        },
+        "orders": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "expected_date": {
+                "type": "string",
+              },
+              "overdue": {
+                "description": "Past its expected date (in the company's time zone) and not all received.",
+                "type": "boolean",
+              },
+              "po_number": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "status": {
+                "description": "draft means waiting for a manager's approval.",
+                "enum": [
+                  "draft",
+                  "approved",
+                  "sent",
+                  "partly_received",
+                  "received",
+                  "cancelled",
+                ],
+                "type": "string",
+              },
+              "supplier": {
+                "type": "string",
+              },
+              "total": {
+                "description": "In the company's currency.",
+                "type": "number",
+              },
+            },
+            "required": [
+              "po_number",
+              "supplier",
+              "status",
+              "expected_date",
+              "overdue",
+              "total",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "orders",
+        "next_cursor",
+        "currency",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "List purchase orders",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "List suppliers",
+    },
+    "description": "This company's suppliers with contact details, lead time, payment terms and notes.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "cursor": {
+          "description": "next_cursor from the previous page.",
+          "maxLength": 120,
+          "type": "string",
+        },
+        "limit": {
+          "default": 20,
+          "description": "How many to return.",
+          "maximum": 50,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "query": {
+          "description": "Part of a name.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "list_suppliers",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "next_cursor": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "suppliers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "email": {
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
+              "lead_time_days": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "name": {
+                "type": "string",
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
+              "payment_terms": {
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
+              "products": {
+                "description": "How many products this supplier has a price for.",
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+            },
+            "required": [
+              "name",
+              "email",
+              "phone",
+              "lead_time_days",
+              "payment_terms",
+              "notes",
+              "products",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "suppliers",
+        "next_cursor",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "List suppliers",
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Mark a purchase order sent",
+    },
+    "description": "Records that an approved order was sent to the supplier. Managers only. This server sends nothing itself. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "po_number": {
+          "description": "The purchase order's number.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+      },
+      "required": [
+        "po_number",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "mark_purchase_order_sent",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "approved_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "cancel_reason": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "created_at": {
+          "type": "string",
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "expected_date": {
+          "type": "string",
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+              },
+              "quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "received": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "sku": {
+                "type": "string",
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "sku",
+              "name",
+              "quantity",
+              "received",
+              "unit_cost",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "overdue": {
+          "description": "Past its expected date (in the company's time zone) and not all received.",
+          "type": "boolean",
+        },
+        "po_number": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "self_approved": {
+          "description": "True when the person who made the order also approved it.",
+          "type": "boolean",
+        },
+        "sent_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "status": {
+          "description": "draft means waiting for a manager's approval.",
+          "enum": [
+            "draft",
+            "approved",
+            "sent",
+            "partly_received",
+            "received",
+            "cancelled",
+          ],
+          "type": "string",
+        },
+        "supplier": {
+          "type": "string",
+        },
+        "total": {
+          "description": "In the company's currency.",
+          "type": "number",
+        },
+      },
+      "required": [
+        "po_number",
+        "supplier",
+        "status",
+        "expected_date",
+        "overdue",
+        "total",
+        "currency",
+        "notes",
+        "cancel_reason",
+        "self_approved",
+        "created_at",
+        "approved_at",
+        "sent_at",
+        "lines",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Mark a purchase order sent",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Open the reorder form",
+    },
+    "description": "Opens a form for a new purchase order, prefilled with what is low, which the user edits and submits themselves. Use it when the user wants to order, reorder or restock ('reorder from Indus Foods', 'we need more oil', 'raise a PO'). Pass the supplier and quantities they named, and nothing they didn't. Prefer it to create_purchase_order. To only look at what is low, use get_stock_levels; to follow an existing order, use get_purchase_order. Creates nothing. If the user can't see a form, agree the details in the chat and use create_purchase_order.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "description": "Products and quantities the user named.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "quantity": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer",
+              },
+              "sku": {
+                "description": "The product's SKU, such as OIL-5L. find_products gives it.",
+                "maxLength": 40,
+                "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+                "type": "string",
+              },
+            },
+            "required": [
+              "sku",
+              "quantity",
+            ],
+            "type": "object",
+          },
+          "maxItems": 50,
+          "type": "array",
+        },
+        "supplier": {
+          "description": "The supplier the user named, as they said it.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "meta": {
+      "ui": {
+        "resourceUri": "ui://stockroom/reorder-form.html",
+      },
+      "ui/resourceUri": "ui://stockroom/reorder-form.html",
+    },
+    "name": "open_reorder_form",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "description": "Null until a manager sets it; orders need it.",
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "more": {
+          "description": "True when some supplier prices were left out.",
+          "type": "boolean",
+        },
+        "prefill": {
+          "additionalProperties": false,
+          "properties": {
+            "lines": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "quantity": {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer",
+                  },
+                  "sku": {
+                    "type": "string",
+                  },
+                },
+                "required": [
+                  "sku",
+                  "quantity",
+                ],
+                "type": "object",
+              },
+              "type": "array",
+            },
+            "supplier": {
+              "type": [
+                "string",
+                "null",
+              ],
+            },
+          },
+          "required": [
+            "supplier",
+            "lines",
+          ],
+          "type": "object",
+        },
+        "suppliers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "lead_time_days": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "name": {
+                "type": "string",
+              },
+              "products": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "min_order_quantity": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "name": {
+                      "type": "string",
+                    },
+                    "on_draft": {
+                      "description": "On draft orders still waiting for approval.",
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "on_hand": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "on_order": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "preferred": {
+                      "type": "boolean",
+                    },
+                    "reorder_point": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "reorder_quantity": {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer",
+                    },
+                    "sku": {
+                      "type": "string",
+                    },
+                    "unit": {
+                      "type": "string",
+                    },
+                    "unit_cost": {
+                      "type": "number",
+                    },
+                  },
+                  "required": [
+                    "sku",
+                    "name",
+                    "unit",
+                    "unit_cost",
+                    "min_order_quantity",
+                    "preferred",
+                    "on_hand",
+                    "on_order",
+                    "on_draft",
+                    "reorder_point",
+                    "reorder_quantity",
+                  ],
+                  "type": "object",
+                },
+                "type": "array",
+              },
+            },
+            "required": [
+              "name",
+              "lead_time_days",
+              "products",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+      },
+      "required": [
+        "currency",
+        "suppliers",
+        "more",
+        "prefill",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "Open the reorder form",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Receive a delivery",
+    },
+    "description": "Books a delivery against an approved or sent purchase order and adds it to stock. Leave out lines only when the user says everything outstanding arrived.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "lines": {
+          "description": "What arrived.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "quantity": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer",
+              },
+              "sku": {
+                "description": "The product's SKU, such as OIL-5L. find_products gives it.",
+                "maxLength": 40,
+                "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+                "type": "string",
+              },
+            },
+            "required": [
+              "sku",
+              "quantity",
+            ],
+            "type": "object",
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "type": "array",
+        },
+        "po_number": {
+          "description": "The purchase order's number.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "request_key": {
+          "description": "A new random value for each new action, such as a UUID. Send the same one again only to retry the same action.",
+          "maxLength": 64,
+          "minLength": 8,
+          "type": "string",
+        },
+      },
+      "required": [
+        "po_number",
+        "request_key",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "receive_purchase_order",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "already_recorded": {
+          "type": "boolean",
+        },
+        "approved_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "cancel_reason": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "created_at": {
+          "type": "string",
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "expected_date": {
+          "type": "string",
+        },
+        "lines": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+              },
+              "quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "received": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "sku": {
+                "type": "string",
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "sku",
+              "name",
+              "quantity",
+              "received",
+              "unit_cost",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "overdue": {
+          "description": "Past its expected date (in the company's time zone) and not all received.",
+          "type": "boolean",
+        },
+        "po_number": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "self_approved": {
+          "description": "True when the person who made the order also approved it.",
+          "type": "boolean",
+        },
+        "sent_at": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "status": {
+          "description": "draft means waiting for a manager's approval.",
+          "enum": [
+            "draft",
+            "approved",
+            "sent",
+            "partly_received",
+            "received",
+            "cancelled",
+          ],
+          "type": "string",
+        },
+        "supplier": {
+          "type": "string",
+        },
+        "total": {
+          "description": "In the company's currency.",
+          "type": "number",
+        },
+      },
+      "required": [
+        "po_number",
+        "supplier",
+        "status",
+        "expected_date",
+        "overdue",
+        "total",
+        "currency",
+        "notes",
+        "cancel_reason",
+        "self_approved",
+        "created_at",
+        "approved_at",
+        "sent_at",
+        "lines",
+        "already_recorded",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:write",
+    "title": "Receive a delivery",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Record a stock count",
+    },
+    "description": "Sets a product's stock to what was counted on the shelf, recording the difference. A difference of more than 10 units needs the user's confirmation. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "counted": {
+          "description": "How many are on the shelf.",
+          "maximum": 10000000,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "note": {
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string",
+        },
+        "request_key": {
+          "description": "A new random value for each new action, such as a UUID. Send the same one again only to retry the same action.",
+          "maxLength": 64,
+          "minLength": 8,
+          "type": "string",
+        },
+        "sku": {
+          "description": "The product's SKU, such as OIL-5L. find_products gives it.",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+          "type": "string",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+        "counted",
+        "request_key",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "record_stock_count",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "already_recorded": {
+          "description": "True when this request_key had been recorded before, so nothing changed.",
+          "type": "boolean",
+        },
+        "change": {
+          "description": "What this added to stock (negative for stock going out).",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "name": {
+          "type": "string",
+        },
+        "on_hand": {
+          "description": "Stock on hand now.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "sku": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+        "name",
+        "change",
+        "on_hand",
+        "already_recorded",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:write",
+    "title": "Record a stock count",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Record stock in or out",
+    },
+    "description": "Records stock coming in (receipt) or going out (issue), such as a sale, damage or a return. For a delivery against a purchase order use receive_purchase_order instead, and to set stock to what was counted use record_stock_count.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "description": "receipt adds to stock, issue takes from it.",
+          "enum": [
+            "receipt",
+            "issue",
+          ],
+          "type": "string",
+        },
+        "quantity": {
+          "description": "How many units, always positive.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "reason": {
+          "description": "Why, in a few words.",
+          "maxLength": 300,
+          "minLength": 1,
+          "type": "string",
+        },
+        "request_key": {
+          "description": "A new random value for each new action, such as a UUID. Send the same one again only to retry the same action.",
+          "maxLength": 64,
+          "minLength": 8,
+          "type": "string",
+        },
+        "sku": {
+          "description": "The product's SKU, such as OIL-5L. find_products gives it.",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+        "kind",
+        "quantity",
+        "reason",
+        "request_key",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "record_stock_movement",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "already_recorded": {
+          "description": "True when this request_key had been recorded before, so nothing changed.",
+          "type": "boolean",
+        },
+        "change": {
+          "description": "What this added to stock (negative for stock going out).",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "name": {
+          "type": "string",
+        },
+        "on_hand": {
+          "description": "Stock on hand now.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "sku": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+        "name",
+        "change",
+        "on_hand",
+        "already_recorded",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:write",
+    "title": "Record stock in or out",
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Remove a member",
+    },
+    "description": "Removes a person from this company by their email address. They lose access at once: their next call to this server is refused, and their apps must be reconnected to reach the company again. Only company admins may use it; members get a permission error. An admin can't remove themselves or the company's last admin. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "email": {
+          "description": "The email address of the member to remove from this company.",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+          "type": "string",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+      },
+      "required": [
+        "email",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "remove_member",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "type": "string",
+        },
+        "formerRole": {
+          "type": "string",
+        },
+        "removed": {
+          "const": true,
+          "type": "boolean",
+        },
+      },
+      "required": [
+        "removed",
+        "email",
+        "formerRole",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Remove a member",
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Set a supplier's price",
+    },
+    "description": "Sets what a supplier charges for a product, and optionally makes them its preferred supplier. Managers only. Orders already made keep their old price. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "min_order_quantity": {
+          "description": "The smallest quantity they accept.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "preferred": {
+          "description": "True to make this the product's preferred supplier.",
+          "type": "boolean",
+        },
+        "sku": {
+          "description": "The product's SKU, such as OIL-5L. find_products gives it.",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+          "type": "string",
+        },
+        "supplier": {
+          "description": "The supplier's exact name. list_suppliers gives it.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+        "supplier_sku": {
+          "description": "The supplier's own code for the product.",
+          "maxLength": 60,
+          "type": "string",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+        "unit_cost": {
+          "description": "Price of one unit, in the company's currency.",
+          "maximum": 1000000000,
+          "minimum": 0,
+          "multipleOf": 0.01,
+          "type": "number",
+        },
+      },
+      "required": [
+        "supplier",
+        "sku",
+        "unit_cost",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "set_supplier_price",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "min_order_quantity": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "preferred": {
+          "type": "boolean",
+        },
+        "sku": {
+          "type": "string",
+        },
+        "supplier": {
+          "type": "string",
+        },
+        "unit_cost": {
+          "type": "number",
+        },
+      },
+      "required": [
+        "supplier",
+        "sku",
+        "unit_cost",
+        "min_order_quantity",
+        "preferred",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Set a supplier's price",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true,
+      "title": "Show the stockroom dashboard",
+    },
+    "description": "An overview of the whole stockroom on one screen: stock value, low items, orders waiting, open and late, units in and out by week, and what needs attention. Use it for broad questions ('how's the stockroom doing?', 'what needs my attention?', 'give me a summary', 'what's stuck?'). For a question about stock quantities only, use get_stock_levels; about one order, get_purchase_order; to make an order, open_reorder_form.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "meta": {
+      "ui": {
+        "resourceUri": "ui://stockroom/inventory-dashboard.html",
+      },
+      "ui/resourceUri": "ui://stockroom/inventory-dashboard.html",
+    },
+    "name": "show_inventory_dashboard",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "attention": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "detail": {
+                "type": "string",
+              },
+              "kind": {
+                "enum": [
+                  "overdue",
+                  "approval",
+                  "low",
+                ],
+                "type": "string",
+              },
+              "po_number": {
+                "anyOf": [
+                  {
+                    "maximum": 9007199254740991,
+                    "minimum": -9007199254740991,
+                    "type": "integer",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+              },
+              "sku": {
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
+              "title": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "po_number",
+              "sku",
+              "title",
+              "detail",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "awaiting_approval": {
+          "description": "Draft orders.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "low_products": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "more_attention": {
+          "description": "Items beyond the ones listed.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "movement": {
+          "description": "Receipts and issues per week, oldest first. Count adjustments are left out.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "units_in": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "units_out": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "week_start": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "week_start",
+              "units_in",
+              "units_out",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "open_orders": {
+          "description": "Approved or sent orders not yet fully delivered.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "overdue_orders": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "stock_value": {
+          "description": "Stock on hand at the preferred (or cheapest) supplier's price.",
+          "type": "number",
+        },
+        "unpriced_products": {
+          "description": "Products in stock with no supplier price, so not in stock_value.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "currency",
+        "stock_value",
+        "unpriced_products",
+        "low_products",
+        "awaiting_approval",
+        "open_orders",
+        "overdue_orders",
+        "movement",
+        "attention",
+        "more_attention",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:read",
+    "title": "Show the stockroom dashboard",
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Update company settings",
+    },
+    "description": "Changes this company's settings: currency and time zone. Only company admins may use it; members get a permission error. Pass only the fields the user asked to change. The first time a company sets them, both are needed. Confirm the new values with the user before calling it, because they apply to everyone in the company. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "currency": {
+          "description": "Three-letter ISO 4217 currency code, such as PKR or USD.",
+          "maxLength": 3,
+          "pattern": "^[A-Z]{3}$",
+          "type": "string",
+        },
+        "time_zone": {
+          "description": "IANA time zone name, such as Asia/Karachi or Europe/London.",
+          "maxLength": 64,
+          "type": "string",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "update_company_settings",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "currency": {
+          "description": "ISO 4217 currency code, such as PKR or USD.",
+          "pattern": "^[A-Z]{3}$",
+          "type": "string",
+        },
+        "time_zone": {
+          "description": "IANA time zone, such as Asia/Karachi.",
+          "type": "string",
+        },
+        "updated_at": {
+          "description": "When they were last changed (ISO 8601).",
+          "type": "string",
+        },
+      },
+      "required": [
+        "currency",
+        "time_zone",
+        "updated_at",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Update company settings",
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Update a product",
+    },
+    "description": "Changes a product's name, category, unit or reorder levels, or archives it. Managers only. Pass only what the user asked to change. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "archived": {
+          "type": "boolean",
+        },
+        "category": {
+          "description": "Its category. A new name creates the category.",
+          "maxLength": 60,
+          "minLength": 1,
+          "type": "string",
+        },
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "name": {
+          "description": "The product's name.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+        "reorder_point": {
+          "description": "Stock at or below this is low.",
+          "maximum": 1000000,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "reorder_quantity": {
+          "description": "How much to usually order.",
+          "maximum": 1000000,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "sku": {
+          "description": "The product's SKU, such as OIL-5L. find_products gives it.",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9][A-Z0-9._-]{0,39}$",
+          "type": "string",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+        "unit": {
+          "description": "What one unit of stock is, such as bottle, bag or carton.",
+          "maxLength": 20,
+          "minLength": 1,
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "update_product",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "archived": {
+          "type": "boolean",
+        },
+        "category": {
+          "type": "string",
+        },
+        "low": {
+          "description": "True when stock on hand is at or below the reorder point.",
+          "type": "boolean",
+        },
+        "name": {
+          "type": "string",
+        },
+        "on_hand": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "on_order": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "reorder_point": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "reorder_quantity": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "sku": {
+          "type": "string",
+        },
+        "suppliers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "min_order_quantity": {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer",
+              },
+              "preferred": {
+                "type": "boolean",
+              },
+              "supplier": {
+                "type": "string",
+              },
+              "supplier_sku": {
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
+              "unit_cost": {
+                "type": "number",
+              },
+            },
+            "required": [
+              "supplier",
+              "supplier_sku",
+              "unit_cost",
+              "min_order_quantity",
+              "preferred",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "unit": {
+          "type": "string",
+        },
+      },
+      "required": [
+        "sku",
+        "name",
+        "category",
+        "unit",
+        "reorder_point",
+        "reorder_quantity",
+        "archived",
+        "on_hand",
+        "on_order",
+        "low",
+        "suppliers",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Update a product",
+  },
+  {
+    "annotations": {
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false,
+      "title": "Update a supplier",
+    },
+    "description": "Changes a supplier's name, contact details, lead time, payment terms or notes. Managers only. It asks the user to confirm first, by typing a word in a form. If the client can't show forms, the first call returns 'Nothing has been done yet' with a summary and a confirmation: show the user the summary, ask them to type the word it names, then call again with the same arguments plus confirmation and typed_confirmation.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "confirmation": {
+          "description": "Leave out on the first call. Only if a first call returned 'Nothing has been done yet' with a confirmation: send that confirmation back here, with the other arguments exactly as before.",
+          "maxLength": 4096,
+          "type": "string",
+        },
+        "email": {
+          "description": "Where orders are sent.",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+          "type": "string",
+        },
+        "lead_time_days": {
+          "description": "Days from ordering to delivery.",
+          "maximum": 365,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "new_name": {
+          "description": "The supplier's name, unique in the company.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+        "notes": {
+          "maxLength": 1000,
+          "type": "string",
+        },
+        "payment_terms": {
+          "description": "Such as 'Net 30'.",
+          "maxLength": 200,
+          "type": "string",
+        },
+        "phone": {
+          "maxLength": 40,
+          "type": "string",
+        },
+        "supplier": {
+          "description": "The supplier's exact name. list_suppliers gives it.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string",
+        },
+        "typed_confirmation": {
+          "description": "Only together with confirmation: exactly what the person typed when you showed them the summary and asked them to type the confirmation word. Never type it for them.",
+          "maxLength": 320,
+          "type": "string",
+        },
+      },
+      "required": [
+        "supplier",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "update_supplier",
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "email": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "lead_time_days": {
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+        "name": {
+          "type": "string",
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "payment_terms": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null",
+          ],
+        },
+        "products": {
+          "description": "How many products this supplier has a price for.",
+          "maximum": 9007199254740991,
+          "minimum": -9007199254740991,
+          "type": "integer",
+        },
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "lead_time_days",
+        "payment_terms",
+        "notes",
+        "products",
+      ],
+      "type": "object",
+    },
+    "scope": "stockroom:admin",
+    "title": "Update a supplier",
+  },
+  {
+    "annotations": {
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true,
+      "readOnlyHint": false,
+      "title": "Upgrade the plan",
+    },
+    "description": "Starts an upgrade of the user's company's plan. Payment happens on Stripe's page outside the chat: the app asks the user to open it, or this returns a link to give them. Never ask the user for card details. The plan changes only once Stripe confirms the payment, so check get_my_plan afterwards. Only company admins may do this. Use it only when the user asks to upgrade.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "plan": {
+          "description": "The plan the user chose: team or business.",
+          "enum": [
+            "team",
+            "business",
+          ],
+          "type": "string",
+        },
+      },
+      "required": [
+        "plan",
+      ],
+      "type": "object",
+    },
+    "meta": undefined,
+    "name": "upgrade_plan",
+    "outputSchema": undefined,
+    "scope": "stockroom:admin",
+    "title": "Upgrade the plan",
+  },
+]
+`;
+
+exports[`the contract the model reads > serves exactly these resources 1`] = `
+[
+  {
+    "description": "The whole stockroom at a glance, for 'how are we doing?' and 'what needs attention?'. KPI card: one headline number with what it covers. Pick it to answer 'how much' or 'how many'. Chart: totals compared by eye, as columns over months or bars ranking products or suppliers. Pick it for trends, rankings and comparisons.",
+    "mimeType": "text/html;profile=mcp-app",
+    "name": "inventory-dashboard",
+    "uri": "ui://stockroom/inventory-dashboard.html",
+  },
+  {
+    "description": "The company's plan and this month's usage, for 'what plan are we on?'. No payment inside it. KPI card: one headline number with what it covers. Pick it to answer 'how much' or 'how many'.",
+    "mimeType": "text/html;profile=mcp-app",
+    "name": "plan-usage",
+    "uri": "ui://stockroom/plan-usage.html",
+  },
+  {
+    "description": "One purchase order's progress, for 'where is PO 14?', with receiving a delivery.",
+    "mimeType": "text/html;profile=mcp-app",
+    "name": "purchase-order",
+    "uri": "ui://stockroom/purchase-order.html",
+  },
+  {
+    "description": "A new purchase order, prefilled with what is low, for wanting to order or restock. Form: input the user checks and sends. Pick it when something is to be created, not looked up.",
+    "mimeType": "text/html;profile=mcp-app",
+    "name": "reorder-form",
+    "uri": "ui://stockroom/reorder-form.html",
+  },
+  {
+    "description": "Stock on hand and on order by product, for 'what's running low?'. Table: individual records in rows. Pick it to find, check or read particular records, not to compare totals.",
+    "mimeType": "text/html;profile=mcp-app",
+    "name": "stock-table",
+    "uri": "ui://stockroom/stock-table.html",
+  },
+]
+`;

@@ -1,0 +1,5 @@
+.stock .summary { margin: 0 0 8px; }
+.stock .sku { display: block; }
+/* In a narrow chat the status matters more than the reorder point. */
+@media (max-width: 480px) { .stock .wide { display: none; } }
+.stock .actions { display: flex; gap: 8px; margin-top: 10px; }

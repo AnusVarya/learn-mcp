@@ -1,0 +1,151 @@
+# Step 21's pipeline: test every push, deploy main to staging, then deploy to
+# production after a manual approval.
+#
+#   check              every push: architecture rules, typecheck and the whole
+#                      test suite against a throwaway Postgres. No secrets.
+#   deploy-staging     pushes to main only, after check, and only once the
+#                      repository variable STEP_21_DEPLOY is "true" (set it
+#                      after the Cloudflare and Neon resources exist):
+#                      migrations, then `npm run deploy:staging`.
+#   deploy-production  after staging, and only once you approve it in GitHub
+#                      (the production-21 environment's required reviewer).
+#                      Approve after step-21's eval sheet and browser check
+#                      pass on staging (RELEASE-CHECKLIST.md).
+#
+# Each deploy job reads two secrets from its own GitHub environment
+# (staging-21, production-21): CLOUDFLARE_API_TOKEN and MIGRATE_DATABASE_URL.
+# No secret is in this file or in the repo.
+
+name: step-21
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # No Wrangler usage reports from CI.
+  WRANGLER_SEND_METRICS: "false"
+
+defaults:
+  run:
+    working-directory: step-21-capstone-mcp-app
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: step-21-check-${{ github.ref }}
+      cancel-in-progress: true
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Architecture rules (ARCHITECTURE.md)
+        run: npm run check:architecture
+      - name: Throwaway secrets for the tests
+        run: |
+          cp .dev.vars.example .dev.vars
+          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -hex 32)|" .dev.vars
+          sed -i "s|^CONFIRMATION_KEY=.*|CONFIRMATION_KEY=$(openssl rand -hex 32)|" .dev.vars
+      - name: Typecheck
+        run: npm run typecheck
+      - name: A test database owner set up like Neon's
+        # A superuser skips row-level security, so the tests' owner is an
+        # ordinary role that owns the database, as neondb_owner does.
+        env:
+          ADMIN: postgresql://postgres:postgres@localhost:5432/postgres
+        run: |
+          psql "$ADMIN" -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE stockroom_owner LOGIN PASSWORD 'owner' CREATEDB CREATEROLE BYPASSRLS" \
+            -c "CREATE DATABASE stockroom_test OWNER stockroom_owner"
+      - name: Tests
+        env:
+          TEST_DATABASE_URL: postgresql://stockroom_owner:owner@localhost:5432/stockroom_test
+        run: npm test
+
+  deploy-staging:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STEP_21_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: step-21-staging
+      cancel-in-progress: false
+    environment:
+      name: staging-21
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - name: Install
+        run: npm ci
+      # Migrations run before the new code, so they only add things.
+      - name: D1 migrations (sign-in database)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run d1:migrate:staging
+      - name: Neon migrations
+        env:
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+        run: node scripts/migrate.ts
+      - name: Deploy to staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run deploy:staging
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: step-21-production
+      cancel-in-progress: false
+    # GitHub waits here until the environment's required reviewer approves.
+    environment:
+      name: production-21
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-21-capstone-mcp-app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: D1 migrations (sign-in database)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run d1:migrate:production
+      - name: Neon migrations
+        env:
+          MIGRATE_DATABASE_URL: ${{ secrets.MIGRATE_DATABASE_URL }}
+        run: node scripts/migrate.ts
+      - name: Deploy to production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm run deploy:production

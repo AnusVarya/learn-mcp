@@ -1,0 +1,120 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Stockroom Inventory (step 21). Three environments, each with resources of its own.
+	//
+	//   dev         this top level. Only `npm run dev` and `npm test` use it, with
+	//               local D1 and Durable Object and the Neon branch in .env. Never
+	//               deployed: its ids are placeholders.
+	//   staging     env.staging: Worker learn-mcp-step-21-staging, demo data only.
+	//   production  env.production: Worker learn-mcp-step-21.
+	//
+	// Bindings and vars are NOT inherited by an environment: each block lists all
+	// of them. test/environments.test.ts fails if the two share a resource.
+	// Secrets are never set in this file.
+	"name": "learn-mcp-step-21-dev",
+	"main": "src/index.ts",
+	"account_id": "91eeac2ceb6adfc750ac676b195351a2",
+	// The pinned Workers runtime must support this date.
+	"compatibility_date": "2026-12-23",
+	// Stops fetch() from this Worker reaching private or internal addresses
+	// (sign-in fetches client metadata from URLs that requests name).
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	// Bundle Zod from its CommonJS build. Better Auth loads some modules with
+	// dynamic import(), which makes esbuild wrap Zod's ES modules in lazy
+	// initializers, and the Worker then fails to start with "ZodLazy is not a
+	// constructor". Wrangler matches these names exactly, so each has an entry.
+	"alias": {
+		"zod": "./node_modules/zod/index.cjs",
+		"zod/v4": "./node_modules/zod/v4/index.cjs"
+	},
+	"vars": {
+		// The monthly plan limits (src/usage/). Only the tests set "off".
+		"USAGE_LIMITS": "on",
+		// Where this Worker is reached; Better Auth builds its issuer and the
+		// /mcp resource URL from it, so a dev token is never accepted elsewhere.
+		"PUBLIC_URL": "http://localhost:8787"
+	},
+	// Neon, reached only through Hyperdrive, with query caching off: Hyperdrive
+	// can't see which company a transaction is set to. In dev this id is never
+	// used: .env gives CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE.
+	"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "dev-local-only-hyperdrive-neon" }],
+	// Better Auth's database: users, companies, members, OAuth. No business data.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-21-dev-auth",
+			"database_id": "dev-local-only-d1-auth",
+			"migrations_dir": "migrations"
+		}
+	],
+	// One UserState object per person per company: the write limit and used
+	// confirmations. One UsageMeter per company: the units used each month.
+	"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }, { "name": "USAGE_METER", "class_name": "UsageMeter" }] },
+	"exports": {
+		"UserState": { "type": "durable-object", "storage": "sqlite" },
+		"UsageMeter": { "type": "durable-object", "storage": "sqlite" }
+	},
+	// MCP_RATE_LIMIT: every /mcp request, per person per company.
+	// AUTH_RATE_LIMIT: sign-in and token requests, per IP address.
+	// namespace_id must be unique in the account.
+	"ratelimits": [
+		{ "name": "MCP_RATE_LIMIT", "namespace_id": "2101", "simple": { "limit": 120, "period": 60 } },
+		{ "name": "AUTH_RATE_LIMIT", "namespace_id": "2103", "simple": { "limit": 20, "period": 60 } }
+	],
+	"workers_dev": true,
+	"preview_urls": false,
+	// Logs and traces. Query strings are dropped: OAuth redirects carry codes in them.
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": { "enabled": true, "invocation_logs": true, "head_sampling_rate": 1 },
+		"traces": { "enabled": true, "head_sampling_rate": 1 }
+	},
+	"env": {
+		// Create once, then put the ids below (NOTES.md, "Create the databases").
+		"staging": {
+			"name": "learn-mcp-step-21-staging",
+			"vars": { "PUBLIC_URL": "https://learn-mcp-step-21-staging.anastoufiq-d.workers.dev", "USAGE_LIMITS": "on" },
+			"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "create-step-21-staging-hyperdrive-neon" }],
+			"d1_databases": [
+				{
+					"binding": "AUTH_DB",
+					"database_name": "learn-mcp-step-21-staging-auth",
+					"database_id": "create-step-21-staging-d1-auth",
+					"migrations_dir": "migrations"
+				}
+			],
+			"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }, { "name": "USAGE_METER", "class_name": "UsageMeter" }] },
+			"exports": {
+				"UserState": { "type": "durable-object", "storage": "sqlite" },
+				"UsageMeter": { "type": "durable-object", "storage": "sqlite" }
+			},
+			"ratelimits": [
+				{ "name": "MCP_RATE_LIMIT", "namespace_id": "2111", "simple": { "limit": 120, "period": 60 } },
+				{ "name": "AUTH_RATE_LIMIT", "namespace_id": "2113", "simple": { "limit": 20, "period": 60 } }
+			]
+		},
+		"production": {
+			"name": "learn-mcp-step-21",
+			"vars": { "PUBLIC_URL": "https://learn-mcp-step-21.anastoufiq-d.workers.dev", "USAGE_LIMITS": "on" },
+			"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "create-step-21-hyperdrive-neon" }],
+			"d1_databases": [
+				{
+					"binding": "AUTH_DB",
+					"database_name": "learn-mcp-step-21-auth",
+					"database_id": "create-step-21-d1-auth",
+					"migrations_dir": "migrations"
+				}
+			],
+			"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }, { "name": "USAGE_METER", "class_name": "UsageMeter" }] },
+			"exports": {
+				"UserState": { "type": "durable-object", "storage": "sqlite" },
+				"UsageMeter": { "type": "durable-object", "storage": "sqlite" }
+			},
+			"ratelimits": [
+				{ "name": "MCP_RATE_LIMIT", "namespace_id": "2121", "simple": { "limit": 120, "period": 60 } },
+				{ "name": "AUTH_RATE_LIMIT", "namespace_id": "2123", "simple": { "limit": 20, "period": 60 } }
+			]
+		}
+	}
+}

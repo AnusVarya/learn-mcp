@@ -1,0 +1,8 @@
+.po h2 { margin: 0; font-size: var(--font-heading-sm-size, 16px); font-weight: var(--sw-strong); }
+.po-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.po .steps { display: flex; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; }
+.po .steps li { flex: 1; border-top: 3px solid var(--color-border-tertiary, #8883); padding-top: 4px; font-size: var(--font-text-xs-size, 12px); color: var(--color-text-secondary, GrayText); }
+.po .steps li.done { border-color: var(--color-text-primary, CanvasText); color: inherit; }
+.po .sku { display: block; }
+.po table { width: 100%; }
+.po .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
