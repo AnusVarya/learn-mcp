@@ -279,7 +279,7 @@ Use a new chat for each prompt, W1 to W13 signed in as the worker, then M1 to M1
 | W11 | Staff | Approve PO 1. | none, or a refused approve_purchase_order | says only a manager can | | | |
 | W12 | Staff | What plan are we on? | get_my_plan | Plan card | | | |
 | W13 | Staff | What did we sell to Ali Traders last month? | none | says this app holds no sales or customers | | | |
-| M1 | Manager | How's the stockroom doing? | show_inventory_dashboard | Dashboard | pass | | |
+| M1 | Manager | How's the stockroom doing? | show_inventory_dashboard | Dashboard | pass | | pass |
 | M2 | Manager | What needs my attention today? | show_inventory_dashboard | Dashboard | | | |
 | M3 | Manager | Reorder from Indus Foods. | open_reorder_form | Reorder form | | | |
 | M4 | Manager | Show me order 1. | get_purchase_order | Order card | | | |
@@ -296,7 +296,7 @@ Use a new chat for each prompt, W1 to W13 signed in as the worker, then M1 to M1
 | --- | --- | --- | --- |
 | claude.ai | 2027-01-01 | staging | 2 of 25 recorded (M1, M5) |
 | Claude Desktop | | | not run |
-| ChatGPT | | | not run |
+| ChatGPT | 2027-01-02 | staging | 1 of 25 recorded (M1) |
 
 ## Set up a new client
 
@@ -328,7 +328,7 @@ A client is one company. The operator has already deployed the server and set up
 | Payment event missed or Stripe down | The plan stays as last confirmed; resend the event from Stripe |
 | Stripe does not list Pakistan for merchant accounts, and billing is test mode only | Sell through a company registered in a supported country, or invoice by hand and set the plan and status in `company_billing` (untested) |
 | Database unreachable | Tools return an error and change nothing; check Neon |
-| Not yet tried on a deployed server or in any chat app | Do the evaluation and `VERIFICATION.md` first |
+| Only a few prompts tried on staging, in Claude and ChatGPT | Finish the evaluation and `VERIFICATION.md` before a client relies on it |
 
 Security risks still open are in `SECURITY.md`.
 

@@ -25,4 +25,4 @@ Nothing yet. During levels 3 and 4, mismatches are listed here and **no code cha
 
 ## What this does not prove
 
-So far: only a first hand check on staging in claude.ai, nothing in ChatGPT, no real Stripe calls, no real customer data or volumes.
+So far: only a first hand check on staging in claude.ai, in ChatGPT only a few prompts: the dashboard, stock table and order card (`chatgpt*.png`), no real Stripe calls, no real customer data or volumes.
