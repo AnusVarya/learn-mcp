@@ -37,6 +37,7 @@ A stranger on the internet (anyone can sign up); text typed into a name or note 
 | R11 | A forged, repeated or late Stripe event changes a plan | Signature checked; company found from the session this server recorded; each event once; older ones ignored | `billing.test.ts` |
 | R12 | A company goes past its plan | The server counts units in one object per company before each call | `usage.test.ts`, `billing.test.ts` |
 | R13 | Retries or two people at once double an order or take stock that is not there | Request keys, row locks, stock never below zero | `inventory.test.ts` |
+| R15 | Background reminder runs reach another company, or go on for someone who left | Run ID and parameters must name the same company; row-level security; membership re-read before each write | `reminders.test.ts`, `isolation.test.ts` |
 | R14 | Secrets or personal data end up in git or logs | Scan of committed files; redacted errors; arguments never logged | `secrets.test.ts`, `observability.test.ts`, `audit-log.test.ts` |
 
 ## Open risks

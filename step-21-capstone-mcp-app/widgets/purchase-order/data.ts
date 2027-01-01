@@ -12,6 +12,7 @@ export type Order = {
   cancel_reason: string | null;
   self_approved: boolean;
   lines: { sku: string; name: string; quantity: number; received: number; unit_cost: number }[];
+  reminders?: { kind: "approval" | "delivery"; level: "reminder" | "escalation"; raised_at: string }[];
   viewer_can_manage?: boolean;
 };
 
@@ -35,6 +36,14 @@ export const STATUS_WORDS: Record<Order["status"], string> = {
   received: "Received",
   cancelled: "Cancelled",
 };
+
+/** One line for the reminders still open, or null. */
+export function reminderNote(order: Order): string | null {
+  const open = order.reminders ?? [];
+  if (open.some((r) => r.level === "escalation")) return "Escalated: still waiting after two reminders' time.";
+  if (open.some((r) => r.kind === "approval")) return "Reminder: still waiting for approval.";
+  return open.length > 0 ? "Reminder: the delivery is past its expected date." : null;
+}
 
 export const canReceive = (order: Order) => ["approved", "sent", "partly_received"].includes(order.status);
 

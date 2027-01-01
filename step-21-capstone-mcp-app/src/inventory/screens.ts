@@ -116,10 +116,13 @@ export async function inventoryDashboard(ctx: TenantContext): Promise<Dashboard>
       [ctx.orgId],
     );
 
-    const orders = await db.query<{ po_number: number; status: string; supplier: string; expected_date: string; days_late: number; age: number }>(
+    const orders = await db.query<{ po_number: number; status: string; supplier: string; expected_date: string; days_late: number; age: number; reminder: "reminded" | "escalated" | null }>(
       `SELECT o.po_number, o.status, s.name AS supplier, o.expected_date::text AS expected_date,
               ((now() AT TIME ZONE $2)::date - o.expected_date) AS days_late,
-              ((now() AT TIME ZONE $2)::date - (o.created_at AT TIME ZONE $2)::date) AS age
+              ((now() AT TIME ZONE $2)::date - (o.created_at AT TIME ZONE $2)::date) AS age,
+              (SELECT CASE WHEN bool_or(r.level = 'escalation') THEN 'escalated' WHEN count(*) > 0 THEN 'reminded' END
+                 FROM purchase_order_reminders r
+                WHERE r.org_id = o.org_id AND r.po_number = o.po_number AND r.resolved_at IS NULL) AS reminder
        FROM purchase_orders o
        JOIN suppliers s ON s.org_id = o.org_id AND s.supplier_id = o.supplier_id
        WHERE o.org_id = $1 AND o.status IN ('draft', 'approved', 'sent', 'partly_received')
@@ -159,14 +162,15 @@ export async function inventoryDashboard(ctx: TenantContext): Promise<Dashboard>
         po_number: o.po_number,
         sku: null,
         title: `PO ${o.po_number} · ${o.supplier}`,
-        detail: `Expected ${o.expected_date}, ${o.days_late} day(s) late`,
+        detail: `Expected ${o.expected_date}, ${o.days_late} day(s) late${o.reminder ? ` · ${o.reminder}` : ""}`,
       })),
       ...drafts.map((o) => ({
         kind: "approval" as const,
         po_number: o.po_number,
         sku: null,
         title: `PO ${o.po_number} · ${o.supplier}`,
-        detail: o.age > 0 ? `Waiting ${o.age} day(s) for approval` : "Waiting for approval since today",
+        detail:
+          (o.age > 0 ? `Waiting ${o.age} day(s) for approval` : "Waiting for approval since today") + (o.reminder ? ` · ${o.reminder}` : ""),
       })),
       ...low.rows.map((p) => ({
         kind: "low" as const,

@@ -4,6 +4,7 @@ import { type Db, forTenant } from "../db/client";
 import type { TenantContext } from "../tenant/context";
 import { findProduct, findSupplier } from "./common";
 import { Refusal } from "./refusal";
+import { resolveReminders } from "./reminders";
 
 export const PO_STATUSES = ["draft", "approved", "sent", "partly_received", "received", "cancelled"] as const;
 export type PoStatus = (typeof PO_STATUSES)[number];
@@ -25,6 +26,9 @@ export const PurchaseOrder = PurchaseOrderSummary.extend({
   created_at: z.string(),
   approved_at: z.string().nullable(),
   sent_at: z.string().nullable(),
+  reminders: z
+    .array(z.object({ kind: z.enum(["approval", "delivery"]), level: z.enum(["reminder", "escalation"]), raised_at: z.string() }))
+    .describe("Raised because nobody acted in time, and not yet dealt with."),
   lines: z.array(
     z.object({
       sku: z.string(),
@@ -83,7 +87,7 @@ export async function listPurchaseOrders(
 type Settings = Awaited<ReturnType<typeof getCompanySettings>>;
 
 async function readOrder(db: Db, orgId: string, poNumber: number, settings: Settings): Promise<PurchaseOrder> {
-  const { rows } = await db.query<Omit<PurchaseOrder, "lines" | "currency">>(
+  const { rows } = await db.query<Omit<PurchaseOrder, "lines" | "currency" | "reminders">>(
     `SELECT ${SUMMARY_COLUMNS}, o.notes, o.cancel_reason,
             coalesce(o.approved_by = o.created_by, false) AS self_approved,
             ${iso("o.created_at")} AS created_at, ${iso("o.approved_at")} AS approved_at, ${iso("o.sent_at")} AS sent_at
@@ -101,7 +105,12 @@ async function readOrder(db: Db, orgId: string, poNumber: number, settings: Sett
      ORDER BY p.sku`,
     [orgId, poNumber],
   );
-  return { ...rows[0], currency: settings?.currency ?? null, lines: lines.rows };
+  const reminders = await db.query<PurchaseOrder["reminders"][number]>(
+    `SELECT kind, level, ${iso("raised_at")} AS raised_at FROM purchase_order_reminders
+     WHERE org_id = $1 AND po_number = $2 AND resolved_at IS NULL ORDER BY raised_at, level DESC`,
+    [orgId, poNumber],
+  );
+  return { ...rows[0], currency: settings?.currency ?? null, reminders: reminders.rows, lines: lines.rows };
 }
 
 export async function getPurchaseOrder(ctx: TenantContext, poNumber: number): Promise<PurchaseOrder> {
@@ -226,6 +235,7 @@ export async function moveOrder(ctx: TenantContext, poNumber: number, action: Tr
         `UPDATE purchase_orders SET status = '${to}', ${stamp} WHERE org_id = $1 AND po_number = $2`,
         action === "cancel" ? [ctx.orgId, poNumber, ctx.userId, reason ?? null] : [ctx.orgId, poNumber, ctx.userId],
       );
+      await resolveReminders(db, ctx.orgId, poNumber, to);
       return readOrder(db, ctx.orgId, poNumber, settings);
     },
     { write: true },
@@ -279,6 +289,7 @@ export async function receiveOrder(
       const after = await readOrder(db, ctx.orgId, input.po_number, settings);
       const next: PoStatus = after.lines.every((l) => l.received >= l.quantity) ? "received" : "partly_received";
       await db.query("UPDATE purchase_orders SET status = $3 WHERE org_id = $1 AND po_number = $2", [ctx.orgId, input.po_number, next]);
+      await resolveReminders(db, ctx.orgId, input.po_number, next);
       return { ...(await readOrder(db, ctx.orgId, input.po_number, settings)), already_recorded: false };
     },
     { write: true },

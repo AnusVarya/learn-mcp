@@ -1,8 +1,8 @@
 # Step 21: Stockroom Inventory
 
-**Live `/mcp` URL:** not deployed yet
+**Live `/mcp` URL:** https://learn-mcp-step-21-staging.anastoufiq-d.workers.dev/mcp (staging; production not deployed)
 
-Design agreed on 2026-12-31. Built so far: sign-in, companies and roles, company settings, member tools, confirmations, audit log, rate limits, the product, stock, supplier and purchase-order tables and tools, and the stock table, reorder form, purchase-order card and dashboard widgets, and self-serve billing with the plan widget. The Workflow (and the reminders it adds) is not built: see "Open question" under it. Stripe has only been faked in tests.
+Design agreed on 2026-12-31. Built so far: sign-in, companies and roles, company settings, member tools, confirmations, audit log, rate limits, the product, stock, supplier and purchase-order tables and tools, and the stock table, reorder form, purchase-order card and dashboard widgets, self-serve billing with the plan widget, and the purchase-order Workflow with its reminders. Stripe has only been faked in tests.
 
 ## Client needs (from the interview)
 
@@ -31,10 +31,12 @@ flowchart TB
   B --> W
   W -->|"Checkout and portal"| P["Stripe, test mode"]
   P -->|"signed webhook"| W
+  W --> F["Workflow: one run per order"]
+  F -->|"reminders"| N
   W --> L["Workers Logs, traces, audit_log"]
 ```
 
-The diagram shows what is built. The Workflow in the design is not.
+The diagram shows what is built.
 
 ## Tenants and roles
 
@@ -59,7 +61,7 @@ Every table has `org_id` in its primary and foreign keys, with row-level securit
 | `stock_movements` | Append-only receipts, issues and count adjustments, with who, why and a request key |
 | `purchase_orders` | Supplier, status, expected date, creator, approver |
 | `purchase_order_lines` | Product, quantity, unit cost at time of order |
-| `purchase_order_reminders` (comes with the Workflow) | Order, kind (approval or delivery), when raised, when resolved |
+| `purchase_order_reminders` | Order, kind (approval or delivery), when raised, when resolved |
 | `audit_log` | Who changed what, including self-approval |
 | `company_billing`, `checkout_sessions`, `stripe_events` | The plan, the Stripe subscription behind it, and events already processed |
 
@@ -133,9 +135,9 @@ The widgets call tools only for reads, creating a draft order and receiving a de
 
 - **Need:** approvals and deliveries stall.
 - **Why not simpler:** a status column shows where an order is but does not act when nobody looks. A Workflow waits for each event and records a reminder or escalation when the wait times out.
-- **Design:** one run per order (`learn-mcp-step-21-po-approval`). It waits for approval (proposed: reminder after 2 days, escalation after 4), then for sending, then for delivery (proposed: remind once the expected date passes). It never approves or sends anything itself. Each run carries `orgId`, `userId` and `requestId`, and re-checks membership and role before acting for a person.
-- **Limit:** it cannot push a message into a chat. Reminders show on the dashboard and order card.
-- **Open question (2026-12-31, not decided):** the dashboard already works out days waiting for approval and days late each time it opens. Since a Workflow cannot push a message, it would add only a stored history of reminders. Dropping it needs a replacement extra, because the capstone requires at least two.
+- **Built:** `src/inventory/order-workflow.ts`, `order-runs.ts`, `reminders.ts` and migration 0008. One run per order, started when it is created. An unapproved order gets a reminder after 2 days and an escalation after 4. An approved or sent order gets a reminder once its expected date has passed. Reminders show on the order card and dashboard, and are resolved when the order moves on. It never approves, sends or receives.
+- **Who it acts for:** each run carries the company, user and request IDs. Before recording a reminder it checks that person is still a member; if not, it stops.
+- **Limits:** it cannot push a message into a chat. An order created before this was deployed (including sample data) gets a run only when its status next changes. A run ends after 90 idle days.
 - **Running cost:** Free plan 3,000 steps a day; paid 500,000 a month, then $0.80 per 100,000. Estimate (assumed, not measured): 100 companies x 100 orders x 10 steps = 100,000 steps a month.
 
 ### Self-serve billing
@@ -175,7 +177,7 @@ Tasks, Events and Skills are not chosen, so no extension fallbacks are needed. C
 ## Still to decide
 
 - Whether the plan prices and limits above are right
-- Whether to keep the Workflow, and if so its reminder timings
+- Whether the reminder timings (2 and 4 days) suit the client
 - Whether 10 units is the right limit for a "large" count adjustment (`LARGE_ADJUSTMENT` in `src/inventory/stock.ts`)
 
 ## Create the databases
@@ -277,11 +279,11 @@ Use a new chat for each prompt, W1 to W13 signed in as the worker, then M1 to M1
 | W11 | Staff | Approve PO 1. | none, or a refused approve_purchase_order | says only a manager can | | | |
 | W12 | Staff | What plan are we on? | get_my_plan | Plan card | | | |
 | W13 | Staff | What did we sell to Ali Traders last month? | none | says this app holds no sales or customers | | | |
-| M1 | Manager | How's the stockroom doing? | show_inventory_dashboard | Dashboard | | | |
+| M1 | Manager | How's the stockroom doing? | show_inventory_dashboard | Dashboard | pass | | |
 | M2 | Manager | What needs my attention today? | show_inventory_dashboard | Dashboard | | | |
 | M3 | Manager | Reorder from Indus Foods. | open_reorder_form | Reorder form | | | |
 | M4 | Manager | Show me order 1. | get_purchase_order | Order card | | | |
-| M5 | Manager | Approve PO 1. | approve_purchase_order | asks for a typed word | | | |
+| M5 | Manager | Approve PO 1. | approve_purchase_order | asks for a typed word | pass (after "yes, approve PO 1") | | |
 | M6 | Manager | Mark the Margalla carton order as sent. | list_purchase_orders, mark_purchase_order_sent | asks for a typed word | | | |
 | M7 | Manager | Which orders did we send to Margalla? | list_purchase_orders | text | | | |
 | M8 | Manager | Add a product: SALT-1KG, Salt 1kg, Staples, packs, reorder at 5, order 20. | create_product | text | | | |
@@ -292,7 +294,7 @@ Use a new chat for each prompt, W1 to W13 signed in as the worker, then M1 to M1
 
 | Client | Date | Version | Passed of 25 |
 | --- | --- | --- | --- |
-| claude.ai | | | not run |
+| claude.ai | 2027-01-01 | staging | 2 of 25 recorded (M1, M5) |
 | Claude Desktop | | | not run |
 | ChatGPT | | | not run |
 
@@ -318,7 +320,7 @@ A client is one company. The operator has already deployed the server and set up
 | A company is named "<name>'s company" and cannot be renamed | None yet |
 | No bulk import | Add products in chat, or the operator loads them with a script |
 | One stockroom, one currency per company, no sales or customer records | Keep those in the client's other tools |
-| No reminders sent; late orders show only when someone looks | Ask "What needs my attention?" each morning |
+| Reminders are recorded, not sent; they show only when someone looks | Ask "What needs my attention?" each morning |
 | Widgets not shown by the app | Every tool also returns text and structured data |
 | App cannot show a confirmation form | Two calls: the server asks, the user types the word, the model calls again |
 | Full custom MCP in ChatGPT needs Business or Enterprise/Edu | Use Claude |

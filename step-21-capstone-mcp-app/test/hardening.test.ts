@@ -16,6 +16,7 @@ const BUSINESS_TABLES = [
   "public.company_settings",
   "public.products",
   "public.purchase_order_lines",
+  "public.purchase_order_reminders",
   "public.purchase_orders",
   "public.stock_movements",
   "public.stripe_events",

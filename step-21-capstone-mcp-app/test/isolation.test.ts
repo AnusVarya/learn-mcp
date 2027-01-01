@@ -37,6 +37,10 @@ const snapshotOfB = async () =>
 beforeAll(async () => {
   await asOwnerFor(A, (db) => seedCompany(db, A, SAMPLES[0]!));
   await asOwnerFor(B, (db) => seedCompany(db, B, SAMPLES[1]!));
+  // One reminder each, so the table below has a row of both companies to hide.
+  for (const org of [A, B]) {
+    await asOwnerFor(org, (db) => db.query("INSERT INTO purchase_order_reminders (org_id, po_number, kind, level) VALUES ($1, 1, 'approval', 'reminder')", [org]));
+  }
   [asA, asB] = await Promise.all([connect(managerA), connect(managerB)]);
 });
 afterAll(async () => {
@@ -107,7 +111,7 @@ describe("writing", () => {
 });
 
 describe("the database itself", () => {
-  const TABLES = ["categories", "products", "suppliers", "supplier_products", "purchase_orders", "purchase_order_lines", "stock_movements", "stock_levels"];
+  const TABLES = ["categories", "products", "suppliers", "supplier_products", "purchase_orders", "purchase_order_lines", "purchase_order_reminders", "stock_movements", "stock_levels"];
 
   it.each(TABLES)("%s gives an unfiltered query only the current company's rows", async (table) => {
     const rows = await forTenant(managerA, async (db) => (await db.query<{ org_id: string }>(`SELECT DISTINCT org_id FROM ${table}`)).rows);

@@ -16,6 +16,8 @@ import { tenantObjectName } from "./tenant/keys";
 export { UserState } from "./state/user-state";
 // The per-company usage count behind the plan limits.
 export { UsageMeter } from "./usage/meter";
+// One run per purchase order, recording reminders.
+export { PurchaseOrderWorkflow } from "./inventory/order-workflow";
 
 // /mcp behind sign-in. requireMcpAuth checks the bearer token's signature
 // (against our own JWKS, read in-process), issuer, audience (this /mcp URL, so

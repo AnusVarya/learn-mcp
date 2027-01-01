@@ -50,6 +50,7 @@
 	// One UserState object per person per company: the write limit and used
 	// confirmations. One UsageMeter per company: the units used each month.
 	"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }, { "name": "USAGE_METER", "class_name": "UsageMeter" }] },
+	"workflows": [{ "name": "learn-mcp-step-21-po-approval-dev", "binding": "PO_APPROVALS", "class_name": "PurchaseOrderWorkflow" }],
 	"exports": {
 		"UserState": { "type": "durable-object", "storage": "sqlite" },
 		"UsageMeter": { "type": "durable-object", "storage": "sqlite" }
@@ -75,16 +76,17 @@
 		"staging": {
 			"name": "learn-mcp-step-21-staging",
 			"vars": { "PUBLIC_URL": "https://learn-mcp-step-21-staging.anastoufiq-d.workers.dev", "USAGE_LIMITS": "on" },
-			"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "create-step-21-staging-hyperdrive-neon" }],
+			"hyperdrive": [{ "binding": "HYPERDRIVE", "id": "ef21f21fa6f64109b89f21ea9430c333" }],
 			"d1_databases": [
 				{
 					"binding": "AUTH_DB",
 					"database_name": "learn-mcp-step-21-staging-auth",
-					"database_id": "create-step-21-staging-d1-auth",
+					"database_id": "84fe5913-0303-4969-8e05-dccb69b7277a",
 					"migrations_dir": "migrations"
 				}
 			],
 			"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }, { "name": "USAGE_METER", "class_name": "UsageMeter" }] },
+			"workflows": [{ "name": "learn-mcp-step-21-po-approval-staging", "binding": "PO_APPROVALS", "class_name": "PurchaseOrderWorkflow" }],
 			"exports": {
 				"UserState": { "type": "durable-object", "storage": "sqlite" },
 				"UsageMeter": { "type": "durable-object", "storage": "sqlite" }
@@ -107,6 +109,7 @@
 				}
 			],
 			"durable_objects": { "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }, { "name": "USAGE_METER", "class_name": "UsageMeter" }] },
+			"workflows": [{ "name": "learn-mcp-step-21-po-approval", "binding": "PO_APPROVALS", "class_name": "PurchaseOrderWorkflow" }],
 			"exports": {
 				"UserState": { "type": "durable-object", "storage": "sqlite" },
 				"UsageMeter": { "type": "durable-object", "storage": "sqlite" }

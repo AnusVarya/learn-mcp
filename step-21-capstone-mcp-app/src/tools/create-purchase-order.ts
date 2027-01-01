@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod";
 import { Quantity, RequestKey, Sku, SupplierName } from "../inventory/common";
 import { createPurchaseOrder, PurchaseOrder } from "../inventory/purchase-orders";
+import { orderCreated } from "../inventory/order-runs";
 import type { TenantContext } from "../tenant/context";
 import { inventoryResult, inventoryTool } from "./inventory-tool";
 
@@ -25,6 +26,8 @@ export function registerCreatePurchaseOrder(server: McpServer, tenant: TenantCon
     idempotent: true,
     run: async (args) => {
       const order = await createPurchaseOrder(tenant, args);
+      // Also on a retry, in case the first try stopped before the run was made.
+      await orderCreated(tenant, order.po_number);
       const what = order.already_created ? "Already created:" : "Created";
       return inventoryResult(`${what} purchase order ${order.po_number} (${order.status}).`, order);
     },

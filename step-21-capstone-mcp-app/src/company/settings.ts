@@ -37,7 +37,7 @@ async function readFromDatabase(db: Db, orgId: string): Promise<CompanySettings 
 }
 
 /** The company's settings, or null if a manager hasn't set them yet. */
-export function getCompanySettings(ctx: TenantContext): Promise<CompanySettings | null> {
+export function getCompanySettings(ctx: Pick<TenantContext, "orgId">): Promise<CompanySettings | null> {
   return forTenant(ctx, (db) => readFromDatabase(db, ctx.orgId));
 }
 

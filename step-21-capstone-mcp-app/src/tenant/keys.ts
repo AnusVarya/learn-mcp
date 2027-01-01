@@ -60,3 +60,10 @@ export type TenantEnvelope = z.infer<typeof TenantEnvelope>;
 export function tenantEnvelope(ctx: Pick<TenantContext, "orgId" | "userId" | "requestId">): TenantEnvelope {
   return TenantEnvelope.parse({ orgId: ctx.orgId, userId: ctx.userId, requestId: ctx.requestId });
 }
+
+/** A Workflow run ID for this company (Cloudflare allows no ":" there): `po-<orgId>-<parts...>`. */
+export function companyRunId(ctx: Pick<TenantContext, "orgId">, ...parts: string[]): string {
+  const id = ["po", checked(ctx.orgId, "company"), ...parts.map((p) => checked(p, "run part"))].join("-");
+  if (!/^[a-zA-Z0-9_-]{1,100}$/.test(id)) throw new Error("That can't be a Workflow run ID.");
+  return id;
+}

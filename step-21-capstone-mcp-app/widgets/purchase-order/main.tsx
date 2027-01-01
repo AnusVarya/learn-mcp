@@ -5,7 +5,7 @@ import { ask, canAsk, canCallTools, newRequestKey, tellModel } from "../shared/h
 import { mountWidget } from "../shared/mount";
 import { Notice } from "../shared/panel";
 import { resultText, type ToolResult, useToolResult } from "../shared/use-tool-result";
-import { asOrder, canReceive, managerStep, type Order, STATUS_WORDS, STEPS, stepsDone } from "./data";
+import { asOrder, canReceive, managerStep, type Order, reminderNote, STATUS_WORDS, STEPS, stepsDone } from "./data";
 import "./purchase-order.css";
 
 // PurchaseOrderCard: get_purchase_order's result. Staff can book everything
@@ -98,6 +98,7 @@ function PurchaseOrderCard() {
         {order.cancel_reason ? ` · cancelled: ${order.cancel_reason}` : ""}
       </p>
       <DataTable title="Order lines" data={{ columns, rows: order.lines, rowKey: (l) => l.sku, footer: ["Total", "", money(order.total)] }} />
+      {reminderNote(order) && <p className="muted small">{reminderNote(order)}</p>}
       {order.notes && <p className="muted">{order.notes}</p>}
       {actionError && <p className="error">{actionError}</p>}
       <div className="actions">

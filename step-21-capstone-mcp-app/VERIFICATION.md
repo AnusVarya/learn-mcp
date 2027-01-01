@@ -5,9 +5,9 @@ Method: `../docs/agentic-app-verification.md`. **Draft: only levels 1 and 2 have
 | Level | What ran | Result | Evidence |
 | --- | --- | --- | --- |
 | 1. Source code | Typecheck, architecture check (10 rules), dry-run builds for staging and production | pass | Local run. Your own review of the diff: not done yet |
-| 2. Automated tests | 306 tests in 34 files, including cross-company, security and billing, on a local Postgres | pass | Local run; repeat in CI. The 25-prompt eval: not run |
-| 3. Browser | Nothing yet: staging is not deployed | not run | `verification/browser/` |
-| 4. Domain | Nothing yet: your oracle cases are not written | not run | `verification/oracle.md` |
+| 2. Automated tests | 313 tests in 35 files, including cross-company, security and billing, on a local Postgres | pass | Local run; repeat in CI. The 25-prompt eval: not run |
+| 3. Browser | 2027-01-01, staging: you tried the dashboard and order card in claude.ai by hand. No agent run yet | partial | `verification/browser/` |
+| 4. Domain | Skipped on 2027-01-01 at your request. Six draft questions, no answers | not run | `verification/oracle.md` |
 
 ## Level 3 plan
 
@@ -21,7 +21,8 @@ Nothing yet. During levels 3 and 4, mismatches are listed here and **no code cha
 
 | # | Case | Expected | Got | Your decision |
 | --- | --- | --- | --- | --- |
+| 1 | Approve button on the order card, claude.ai | The server asks for the typed confirmation | Claude did not call the tool: it treated the button's message as coming from the app and asked for a typed "yes, approve PO 1". After that yes, the approval went through and you reported the confirmation worked | |
 
 ## What this does not prove
 
-So far: nothing on Neon or Cloudflare, nothing in Claude or ChatGPT, no real Stripe calls, no real customer data or volumes.
+So far: only a first hand check on staging in claude.ai, nothing in ChatGPT, no real Stripe calls, no real customer data or volumes.

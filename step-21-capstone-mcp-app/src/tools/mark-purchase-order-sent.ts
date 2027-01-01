@@ -3,6 +3,7 @@ import * as z from "zod";
 import { requireConfirmation } from "../confirm/confirm";
 import { PoNumber } from "../inventory/common";
 import { getPurchaseOrder, moveOrder, PurchaseOrder, wrongStatus } from "../inventory/purchase-orders";
+import { orderChanged } from "../inventory/order-runs";
 import type { TenantContext } from "../tenant/context";
 import { inventoryResult, inventoryTool } from "./inventory-tool";
 import { toolError } from "./errors";
@@ -30,6 +31,7 @@ export function registerMarkPurchaseOrderSent(server: McpServer, tenant: TenantC
       });
       if (confirm) return confirm;
       const moved = await moveOrder(tenant, args.po_number, "send");
+      await orderChanged(tenant, moved.po_number);
       return inventoryResult(`Purchase order ${moved.po_number} is now ${moved.status}.`, moved);
     },
   });

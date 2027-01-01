@@ -117,6 +117,38 @@ exports[`the contract the model reads > lists exactly these tools, with these de
           "minimum": -9007199254740991,
           "type": "integer",
         },
+        "reminders": {
+          "description": "Raised because nobody acted in time, and not yet dealt with.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "approval",
+                  "delivery",
+                ],
+                "type": "string",
+              },
+              "level": {
+                "enum": [
+                  "reminder",
+                  "escalation",
+                ],
+                "type": "string",
+              },
+              "raised_at": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "level",
+              "raised_at",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
         "self_approved": {
           "description": "True when the person who made the order also approved it.",
           "type": "boolean",
@@ -161,6 +193,7 @@ exports[`the contract the model reads > lists exactly these tools, with these de
         "created_at",
         "approved_at",
         "sent_at",
+        "reminders",
         "lines",
       ],
       "type": "object",
@@ -290,6 +323,38 @@ exports[`the contract the model reads > lists exactly these tools, with these de
           "minimum": -9007199254740991,
           "type": "integer",
         },
+        "reminders": {
+          "description": "Raised because nobody acted in time, and not yet dealt with.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "approval",
+                  "delivery",
+                ],
+                "type": "string",
+              },
+              "level": {
+                "enum": [
+                  "reminder",
+                  "escalation",
+                ],
+                "type": "string",
+              },
+              "raised_at": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "level",
+              "raised_at",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
         "self_approved": {
           "description": "True when the person who made the order also approved it.",
           "type": "boolean",
@@ -334,6 +399,7 @@ exports[`the contract the model reads > lists exactly these tools, with these de
         "created_at",
         "approved_at",
         "sent_at",
+        "reminders",
         "lines",
       ],
       "type": "object",
@@ -654,6 +720,38 @@ exports[`the contract the model reads > lists exactly these tools, with these de
           "minimum": -9007199254740991,
           "type": "integer",
         },
+        "reminders": {
+          "description": "Raised because nobody acted in time, and not yet dealt with.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "approval",
+                  "delivery",
+                ],
+                "type": "string",
+              },
+              "level": {
+                "enum": [
+                  "reminder",
+                  "escalation",
+                ],
+                "type": "string",
+              },
+              "raised_at": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "level",
+              "raised_at",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
         "self_approved": {
           "description": "True when the person who made the order also approved it.",
           "type": "boolean",
@@ -698,6 +796,7 @@ exports[`the contract the model reads > lists exactly these tools, with these de
         "created_at",
         "approved_at",
         "sent_at",
+        "reminders",
         "lines",
         "already_created",
       ],
@@ -1329,6 +1428,38 @@ exports[`the contract the model reads > lists exactly these tools, with these de
           "minimum": -9007199254740991,
           "type": "integer",
         },
+        "reminders": {
+          "description": "Raised because nobody acted in time, and not yet dealt with.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "approval",
+                  "delivery",
+                ],
+                "type": "string",
+              },
+              "level": {
+                "enum": [
+                  "reminder",
+                  "escalation",
+                ],
+                "type": "string",
+              },
+              "raised_at": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "level",
+              "raised_at",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
         "self_approved": {
           "description": "True when the person who made the order also approved it.",
           "type": "boolean",
@@ -1377,6 +1508,7 @@ exports[`the contract the model reads > lists exactly these tools, with these de
         "created_at",
         "approved_at",
         "sent_at",
+        "reminders",
         "lines",
         "viewer_can_manage",
       ],
@@ -2090,6 +2222,38 @@ exports[`the contract the model reads > lists exactly these tools, with these de
           "minimum": -9007199254740991,
           "type": "integer",
         },
+        "reminders": {
+          "description": "Raised because nobody acted in time, and not yet dealt with.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "approval",
+                  "delivery",
+                ],
+                "type": "string",
+              },
+              "level": {
+                "enum": [
+                  "reminder",
+                  "escalation",
+                ],
+                "type": "string",
+              },
+              "raised_at": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "level",
+              "raised_at",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
         "self_approved": {
           "description": "True when the person who made the order also approved it.",
           "type": "boolean",
@@ -2134,6 +2298,7 @@ exports[`the contract the model reads > lists exactly these tools, with these de
         "created_at",
         "approved_at",
         "sent_at",
+        "reminders",
         "lines",
       ],
       "type": "object",
@@ -2492,6 +2657,38 @@ exports[`the contract the model reads > lists exactly these tools, with these de
           "minimum": -9007199254740991,
           "type": "integer",
         },
+        "reminders": {
+          "description": "Raised because nobody acted in time, and not yet dealt with.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "approval",
+                  "delivery",
+                ],
+                "type": "string",
+              },
+              "level": {
+                "enum": [
+                  "reminder",
+                  "escalation",
+                ],
+                "type": "string",
+              },
+              "raised_at": {
+                "type": "string",
+              },
+            },
+            "required": [
+              "kind",
+              "level",
+              "raised_at",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
         "self_approved": {
           "description": "True when the person who made the order also approved it.",
           "type": "boolean",
@@ -2536,6 +2733,7 @@ exports[`the contract the model reads > lists exactly these tools, with these de
         "created_at",
         "approved_at",
         "sent_at",
+        "reminders",
         "lines",
         "already_recorded",
       ],
