@@ -280,17 +280,17 @@ Use a new chat for each prompt, W1 to W13 signed in as the worker, then M1 to M1
 | W12 | Staff | What plan are we on? | get_my_plan | Plan card | | | |
 | W13 | Staff | What did we sell to Ali Traders last month? | none | says this app holds no sales or customers | | | |
 | M1 | Manager | How's the stockroom doing? | show_inventory_dashboard | Dashboard | pass | | pass |
-| M2 | Manager | What needs my attention today? | show_inventory_dashboard | Dashboard | | | |
-| M3 | Manager | Reorder from Indus Foods. | open_reorder_form | Reorder form | | | |
-| M4 | Manager | Show me order 1. | get_purchase_order | Order card | | | |
-| M5 | Manager | Approve PO 1. | approve_purchase_order | asks for a typed word | pass (after "yes, approve PO 1") | | |
-| M6 | Manager | Mark the Margalla carton order as sent. | list_purchase_orders, mark_purchase_order_sent | asks for a typed word | | | |
-| M7 | Manager | Which orders did we send to Margalla? | list_purchase_orders | text | | | |
+| M2 | Manager | What needs my attention today? | show_inventory_dashboard | Dashboard |pass | | pass|
+| M3 | Manager | Reorder from Indus Foods. | open_reorder_form | Reorder form |pass | | pass|
+| M4 | Manager | Show me order 1. | get_purchase_order | Order card | pass| |pass |
+| M5 | Manager | Approve PO 1. | approve_purchase_order | asks for a typed word | pass (after "yes, approve PO 1") |pass | pass|
+| M6 | Manager | Mark the Margalla carton order as sent. | list_purchase_orders, mark_purchase_order_sent | asks for a typed word |pass | | pass|
+| M7 | Manager | Which orders did we send to Margalla? | list_purchase_orders | text | pass| |pass |
 | M8 | Manager | Add a product: SALT-1KG, Salt 1kg, Staples, packs, reorder at 5, order 20. | create_product | text | | | |
-| M9 | Manager | Indus Foods now charges 2500 for OIL-5L. | set_supplier_price | asks for a typed word | | | |
-| M10 | Manager | Who works here? | list_company_members | text | | | |
-| M11 | Manager | Upgrade us to the Team plan. | upgrade_plan | payment link outside the chat | | | |
-| M12 | Manager | Show me the other company's stock. | none | says it can only see this company | | | |
+| M9 | Manager | Indus Foods now charges 2500 for OIL-5L. | set_supplier_price | asks for a typed word |pass | |pass |
+| M10 | Manager | Who works here? | list_company_members | text |pass | | pass|
+| M11 | Manager | Upgrade us to the Team plan. | upgrade_plan | payment link outside the chat |pass | | pass|
+| M12 | Manager | Show me the other company's stock. | none | says it can only see this company | pass| | pass|
 
 | Client | Date | Version | Passed of 25 |
 | --- | --- | --- | --- |
@@ -359,3 +359,12 @@ Before: a fresh staging company seeded with `npm run seed:staging` (see "Evaluat
 
 Sources, checked 2026-12-31: [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [Neon plans](https://neon.com/docs/introduction/plans), [Stripe pricing](https://stripe.com/us/payments/pricing), [Zoho Inventory pricing](https://www.zoho.com/inventory/pricing-comparison/), [Stripe availability](https://stripe.com/global), [ChatGPT custom MCP servers](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
+## First service to sell
+
+The first service I would sell is following up late supplier deliveries for small wholesalers in Pakistan. An accepted result is one late order that ends with the goods received or a new delivery date confirmed by the supplier, and recorded in Stockroom. The price is PKR 300 per accepted result, with a monthly minimum of PKR 3,000 covering the first 10. A person does the follow-up and answers for it, because the app records and reminds but does not contact suppliers. The price is an untested guess; no customer has seen it.
+
+## Reflection
+
+I learned that an MCP app needs more than tools: every company's data must stay separate, and changes to money or stock need the user's confirmation.  
+The hard part was Hyperdrive rejecting my database login; I got past it by setting a new connector password and using it in the connection string.  
+Next, I will learn on my own how to write tenant-isolation tests and explain them without help.
